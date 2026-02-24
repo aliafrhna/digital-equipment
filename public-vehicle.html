@@ -1,0 +1,3093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Information</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="vehicle.css">
+    <!-- NEW: Vehicle Report CSS -->
+    <link rel="stylesheet" href="vehicle-report.css">
+    <style>
+        /* EQUIPMENT MODAL STYLES */
+        .equipment-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .equipment-modal-content {
+            background: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow: hidden;
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .equipment-modal-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .equipment-modal-header h3 {
+            margin: 0;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .equipment-modal-header .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .equipment-modal-body {
+            padding: 20px;
+            max-height: 65vh;
+            overflow-y: auto;
+        }
+
+        .equipment-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        .equipment-table th {
+            background-color: #f8f9fa;
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .equipment-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .equipment-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .equipment-table .item-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .equipment-modal-footer {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            text-align: right;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .btn-close {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+
+        .btn-close:hover {
+            background: #5a6268;
+        }
+
+        /* Equipment Inspection Menu Styles */
+        .inspection-table-section h5 {
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .equipment-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .equipment-category-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            min-height: 100px;
+            justify-content: center;
+        }
+
+        .equipment-category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f5f0ff 100%);
+        }
+
+        .equipment-category-card i {
+            font-size: 28px;
+            color: #667eea;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        /* Checkbox styling for modal */
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* Equipment quantity input */
+        .equipment-qty-input {
+            width: 60px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        /* Equipment Summary Grid untuk RSV */
+        .equipment-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .equipment-category-summary {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .equipment-category-summary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #667eea;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .category-header i {
+            font-size: 20px;
+            color: #667eea;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .category-stats {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .category-stats .count {
+            font-weight: 700;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .category-stats .percentage {
+            font-weight: 600;
+            font-size: 14px;
+            color: #38a169;
+            background: #c6f6d5;
+            padding: 3px 8px;
+            border-radius: 20px;
+        }
+
+        .view-details-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            transition: background 0.2s;
+            width: 100%;
+        }
+
+        .view-details-btn:hover {
+            background: #5a67d8;
+        }
+
+        /* Status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            min-width: 70px;
+            text-align: center;
+        }
+
+        .status-ok {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-not-recorded {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .textfield-value {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .textfield-empty {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+
+        /* Status badge for equipment */
+        .equipment-status {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            min-width: 70px;
+            justify-content: center;
+        }
+
+        .status-found {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-not-found {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .equipment-qty-display {
+            font-weight: 600;
+            color: #495057;
+        }
+
+        /* NEW: Export actions styling */
+        .export-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .view-pdf-btn {
+            background: #007bff !important;
+        }
+        
+        .view-pdf-btn:hover {
+            background: #0056b3 !important;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .modal-actions button {
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            border: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        /* Medical header styling */
+        .medical-header-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .medical-personnel {
+            display: flex;
+            gap: 20px;
+        }
+
+        .medical-personnel span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .medical-personnel i {
+            color: #667eea;
+            width: 20px;
+        }
+
+        .medical-timestamp {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .medical-timestamp i {
+            margin-right: 8px;
+        }
+
+        .vehicle-subtitle {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .vehicle-subtitle span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .no-inspection-data {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .no-inspection-data i {
+            font-size: 50px;
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .no-inspection-data h4 {
+            color: #495057;
+            margin-bottom: 10px;
+        }
+
+        .no-inspection-data p {
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #868e96;
+            font-style: italic;
+        }
+
+        .inspection-details-table {
+            margin-top: 20px;
+            border: 2px solid #000 !important;
+            font-size: 12px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .inspection-details-table th,
+        .inspection-details-table td {
+            border: 1px solid #000 !important;
+        }
+
+        .inspection-details-table th {
+            background-color: #f1f1f1;
+            padding: 8px 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .inspection-details-table .sub-header th {
+            background-color: #e9ecef;
+            font-size: 11px;
+            padding: 5px;
+        }
+
+        .inspection-details-table td {
+            padding: 12px 8px;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .inspection-details-table .current-shift {
+            background-color: #e7f4ff;
+            font-weight: 600;
+            color: #0056b3;
+        }
+
+        .inspection-details-table .name-row td {
+            font-weight: bold;
+            text-align: left;
+        }
+
+        .inspection-details-table .name-row td:first-child {
+            width: 80px;
+            text-align: center;
+        }
+
+        .inspection-details-table .name-row td:nth-child(2) {
+            text-align: left;
+            padding-left: 15px;
+            font-size: 14px;
+        }
+
+        .signature-cell {
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .footer-note {
+            padding: 15px !important;
+            background-color: #f8f9fa;
+            text-align: center;
+        }
+
+        .condition-section {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .condition-label {
+            font-weight: 600;
+            color: #333;
+            font-size: 12px;
+        }
+
+        .condition-check {
+            font-size: 16px;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+
+        .condition-check:first-of-type {
+            color: #28a745;
+            margin-left: 5px;
+        }
+
+        .condition-check:last-of-type {
+            color: #dc3545;
+            margin-left: 5px;
+        }
+        
+
+        @media (max-width: 768px) {
+            .equipment-menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .equipment-modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+            
+            .equipment-table th,
+            .equipment-table td {
+                padding: 8px 6px;
+                font-size: 13px;
+            }
+            
+            .equipment-summary-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .export-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .medical-header-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .medical-personnel {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .inspection-details-table {
+                font-size: 10px;
+            }
+            
+            .inspection-details-table th,
+            .inspection-details-table td {
+                padding: 6px 3px;
+            }
+            
+            .condition-section {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .signature-cell {
+                font-size: 14px;
+            }
+            
+            .condition-label {
+                font-size: 10px;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>Public Panel</h1>
+            </div>
+
+            <div class="user-profile-sidebar">
+                <div class="sidebar-avatar">G</div>
+                <div class="sidebar-user-info">
+                    <h3>Guest User</h3>
+                    <p>Public Access</p>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item" onclick="navigateTo('dashboard.html')">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" onclick="navigateTo('public-inspection.html')">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Inspection</span>
+                </li>
+                <li class="nav-item active">
+                    <i class="fas fa-car"></i>
+                    <span>Vehicle</span>
+                </li>
+                <li class="nav-item" onclick="navigateTo('public-contact.html')">
+                    <i class="fas fa-envelope"></i>
+                    <span>Contact</span>
+                </li>
+                <li class="nav-item" onclick="navigateTo('index.html')">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Back</span>
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="date" id="currentDate">Monday, 02 March 2020</div>
+                <div class="user-info">
+                    <div class="user-avatar">G</div>
+                    <div>
+                        <div>Guest</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-section">
+                <h1 id="pageTitle">Vehicle Inspection System</h1>
+                <p id="pageDescription">View-only access to public vehicle inspection records</p>
+            </div>
+
+            <!-- MAIN CONTENT AREA (Dynamic based on page state) -->
+            <div id="contentArea">
+                <!-- Content will be dynamically loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- INSPECTION REPORT MODAL -->
+    <div class="modal-overlay" id="inspectionReportModal">
+        <div class="modal-content report-modal">
+            <div class="modal-header">
+                <h3>Inspection Report - Detailed View</h3>
+                <button class="modal-close" onclick="closeReportModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="reportModalBody">
+                <!-- Report content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PDF TEMPLATE MODAL (Hidden) -->
+    <div id="pdfTemplate" style="display: none;">
+        <!-- Template for PDF generation -->
+    </div>
+
+    <!-- External Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <!-- Firebase App -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <!-- Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBf9xdF0qmVYaNWFUuEys-P5a1yuTpLdVY",
+            authDomain: "project123-82272.firebaseapp.com",
+            projectId: "project123-82272",
+            storageBucket: "project123-82272.firebasestorage.app",
+            messagingSenderId: "97561643123",
+            appId: "1:97561643123:web:92596bb20645124f68c206",
+            measurementId: "G-D5P85TT95P"
+        };
+
+        // Initialize Firebase
+        let app, db;
+
+        // Application state
+        let currentPage = 'vehicleTypes';
+        let currentVehicleType = '';
+        let currentVehicleId = '';
+        let currentVehicleData = null;
+        let allVehiclesData = [];
+        let inspectionDates = [];
+        let currentSelectedDate = null;
+
+        // Hardcoded ambulance types
+        const VEHICLE_AMBULANCE_TYPES = {
+            'TDC 5994': 'AB4',
+            'CCF 6941': 'AB1',
+            'CCF6941': 'AB1'
+        };
+
+        // Vehicle inspection items template (untuk semua vehicle types)
+        const VEHICLE_INSPECTION_ITEMS = [
+            { name: "FUEL LEVEL", qty: "1" },
+            { name: "RADIATOR WATER LEVEL", qty: "1" },
+            { name: "ENGINE OIL", qty: "1" },
+            { name: "POWER STEERING OIL", qty: "1" },
+            { name: "BRAKE OIL", qty: "1" },
+            { name: "WIPER WATER", qty: "1" },
+            { name: "BATTERY WATER LEVEL", qty: "1" },
+            { name: "CONDITION / TYRE PRESSURE", qty: "4" },
+            { name: "WIPER", qty: "2" },
+            { name: "BEACON LIGHT", qty: "1" },
+            { name: "MOBILE RADIO SET TEST", qty: "1" },
+            { name: "ROUTE RUNNING", qty: "1" },
+            { name: "BRAKE CONDITION", qty: "1" },
+            { name: "VEHICLE CLEANLINESS", qty: "1" },
+            { name: "BOMBA CERTIFICATE", qty: "1" },
+            { name: "MILLAGE / ODOMETER", qty: "1" }
+        ];
+
+        // ========== TAMBAHAN: Fire Truck Inspection Items ==========
+        // Fire Truck Vehicle Inspection Items
+        const FIRE_TRUCK_VEHICLE_INSPECTION_ITEMS = [
+            { name: "FUEL LEVEL", qty: "1" },
+            { name: "RADIATOR WATER LEVEL", qty: "1" },
+            { name: "ENGINE OIL", qty: "1" },
+            { name: "POWER STEERING OIL", qty: "1" },
+            { name: "BRAKE OIL", qty: "1" },
+            { name: "WIPER WATER", qty: "1" },
+            { name: "BATTERY WATER LEVEL", qty: "1" },
+            { name: "CONDITION / TYRE PRESSURE", qty: "4" },
+            { name: "WIPER", qty: "2" },
+            { name: "OVERALL LIGHTS", qty: "1" },
+            { name: "BEACON LIGHT", qty: "1" },
+            { name: "MOBILE RADIO SET TEST", qty: "1" },
+            { name: "ROUTE RUNNING", qty: "1" },
+            { name: "BRAKE CONDITION", qty: "1" },
+            { name: "VEHICLE CLEANLINESS", qty: "1" },
+            { name: "BOMBA CERTIFICATE", qty: "1" },
+            { name: "MILEAGE / ODOMETER", qty: "1" },
+            { name: "WATER TANK LEVEL", qty: "1" },
+            { name: "FOAM TANK LEVEL", qty: "1" },
+            { name: "PUMP OPERATION TEST", qty: "1" }
+        ];
+
+        // Fire Truck Equipment Inspection Items
+        const FIRE_TRUCK_EQUIPMENT_INSPECTION_ITEMS = [
+            { name: "FIRE HOSE 5\"", qty: "12" },
+            { name: "FIRE HOSE 3\"", qty: "6" },
+            { name: "FIRE HOSE 2.5\"", qty: "10" },
+            { name: "FIRE HOSE 1.5\"", qty: "6" },
+            { name: "NOZZLE 125 GPM", qty: "2" },
+            { name: "PM 1000 GPM", qty: "1" },
+            { name: "PM 500 GPM", qty: "2" },
+            { name: "FOAM NOZZLE 100 GPM", qty: "1" },
+            { name: "WATER CURTAIN 360°", qty: "4" },
+            { name: "HYDRAULIC RESCUE TOOLS", qty: "1" },
+            { name: "SCBA SET", qty: "4" },
+            { name: "BREATHING AIR CYLINDERS", qty: "8" },
+            { name: "FIRE EXTINGUISHER", qty: "2" },
+            { name: "FIRST AID KIT", qty: "1" },
+            { name: "FIRE AXE", qty: "2" },
+            { name: "CROWBAR", qty: "2" },
+            { name: "FIRE BEATER", qty: "2" },
+            { name: "RESCUE ROPE", qty: "2" },
+            { name: "SAFETY HARNESS", qty: "2" },
+            { name: "PORTABLE LIGHT", qty: "2" },
+            { name: "RADIO COMMUNICATION", qty: "8" },
+            { name: "FIRE SUIT", qty: "4" },
+            { name: "HELMET WITH VISOR", qty: "4" },
+            { name: "FIRE BOOTS", qty: "4" },
+            { name: "FIRE GLOVES", qty: "4" }
+        ];
+
+        // Medical inspection items untuk Ambulance (AB1 dan AB4)
+        const MEDICAL_INSPECTION_ITEMS_AB1 = [
+            { name: "STRETCHER (FOLDABLE)", qty: "1" },
+            { name: "STRETCHER (WHEEL / TROLLERY)", qty: "1" },
+            { name: "MEDICAL OXYGEN (PORTABLE) – MIN 25%", qty: "1" },
+            { name: "MEDICAL OXYGEN (FIXED) – MIN 25%", qty: "1" },
+            { name: "NASAL PRONG & FACE MASK", qty: "1+1" },
+            { name: "PULSE OXIMETER (SPO2)", qty: "1" },
+            { name: "AMBU BAG RESUSCITATOR", qty: "1" },
+            { name: "SUCTION – ELECTRICAL / V-AC", qty: "1" },
+            { name: "DIGITAL BLOOD PRESSURE SET", qty: "1" },
+            { name: "AUTOMATED EXTERNAL DEFIBRILLATOR SET (AED)", qty: "1" },
+            { name: "FIRST AID BAG (c/w SET)", qty: "1" },
+            { name: "ABSORBENT UNDER PAD", qty: "1" },
+            { name: "KENDRICK EXTRICATION DEVICES", qty: "1" },
+            { name: "CERVICAL COLLAR", qty: "2" },
+            { name: "SPINAL BOARD / SCOPE STRETCHER", qty: "1" },
+            { name: "FRACTURE IMMOBILIZER – HAND & LEG", qty: "1" },
+            { name: "TRACTION SPLINT (HARE TRACTION)", qty: "1" },
+            { name: "TRANSFER PATIENT SHEET", qty: "1" },
+            { name: "BURN FREE SET", qty: "1" },
+            { name: "INTRAVENOUS FLUID SET", qty: "MULTY" },
+            { name: "SHARP BIN", qty: "1" },
+            { name: "TYVEX", qty: "5" }
+        ];
+
+        const MEDICAL_INSPECTION_ITEMS_AB4 = [
+            { name: "STRETCHER (FOLDABLE)", qty: "1" },
+            { name: "STRETCHER (WHEEL / TROLLERY)", qty: "1" },
+            { name: "MEDICAL OXYGEN (PORTABLE) – MIN 25%", qty: "1" },
+            { name: "MEDICAL OXYGEN (FIXED) – MIN 25%", qty: "2" },
+            { name: "NASAL PRONG & FACE MASK", qty: "1+1" },
+            { name: "PULSE OXIMETER (SPO2)", qty: "1" },
+            { name: "AMBU BAG RESUSCITATOR", qty: "2" },
+            { name: "SUCTION – ELECTRICAL / V-AC", qty: "1" },
+            { name: "DIGITAL BLOOD PRESSURE SET", qty: "1" },
+            { name: "AUTOMATED EXTERNAL DEFIBRILLATOR SET (AED)", qty: "1" },
+            { name: "TRAUMA BAG (c/v SET)", qty: "1" },
+            { name: "ABSORBENT UNDER PAD", qty: "1" },
+            { name: "KENDRICK EXTRICATION DEVICES", qty: "1" },
+            { name: "CERVICAL COLLAR", qty: "1" },
+            { name: "SPINAL BOARD / SCOPE STRETCHER", qty: "1" },
+            { name: "FRACTURE IMMOBILIZER – HAND & LEG (SET)", qty: "1" },
+            { name: "TRACTION SPLINT (HARE TRACTION)", qty: "1" },
+            { name: "TRANSFER PATIENT SHEET", qty: "1" },
+            { name: "BURN FREE SET", qty: "1" },
+            { name: "INTRAVENOUS FLUID SET", qty: "MULTY" },
+            { name: "SHARP BIN / BIOHAZARD BIN", qty: "1" },
+            { name: "TYVEX", qty: "5" },
+            { name: "TRANSPORT VENTILATOR *", qty: "1" },
+            { name: "DEFIBRILLATOR *", qty: "1" },
+            { name: "CARDIAC MONITOR *", qty: "1" }
+        ];
+
+        // RSV Equipment Inspection Items
+        const RSV_EQUIPMENT_INSPECTION_ITEMS = [
+            { name: "AIR BAG", qty: "2" },
+            { name: "CERVICAL COLLAR", qty: "2" },
+            { name: "BURN FREE SET", qty: "1" },
+            { name: "OXYGEN BOTTLE 15L", qty: "1" },
+            { name: "ABSORBENT UNDER PAD", qty: "1" },
+            { name: "MEDICAL OXYGEN (PORTABLE) – MIN 25%", qty: "1" },
+            { name: "REBREATHER MASK", qty: "1" },
+            { name: "LARYNGOSCOPE", qty: "1" },
+            { name: "ENDOTRACHEAL TUBE", qty: "1" },
+            { name: "SPINAL BOARD / SCOPE STRETCHER", qty: "1" },
+            { name: "TRACTION SPLINT (HARE TRACTION)", qty: "1" },
+            { name: "TYVEX", qty: "5" },
+            { name: "FRACTURE IMMOBILIZER – HAND & LEG", qty: "1" },
+            { name: "TRANSFER PATIENT SHEET", qty: "1" },
+            { name: "FIRST AID BAG (c/w SET)", qty: "1" }
+        ];
+
+        // RSV Categories Equipment Items (detailed per category)
+        const RSV_CATEGORY_EQUIPMENT = {
+            'BAG ATAS A1': [
+                { id: 'A1-001', name: 'Carabinars', qty: '5' },
+                { id: 'A1-002', name: 'Webbing', qty: '3' },
+                { id: 'A1-003', name: 'Brake Barrack', qty: '1' },
+                { id: 'A1-004', name: 'Figure of Eight', qty: '1' },
+                { id: 'A1-005', name: 'Gibbs', qty: '1' },
+                { id: 'A1-006', name: 'Single Pulley', qty: '1' },
+                { id: 'A1-007', name: 'Tandem Pulley', qty: '1' },
+                { id: 'A1-008', name: 'Anchor Rope', qty: '1' },
+                { id: 'A1-009', name: 'Stopper', qty: '2' }
+            ],
+            'BAG ATAS A2': [
+                { id: 'A2-001', name: 'Carabinars', qty: '5' },
+                { id: 'A2-002', name: 'Anchor Plate', qty: '1' },
+                { id: 'A2-003', name: 'Anchor Strap (Black)', qty: '2' },
+                { id: 'A2-004', name: 'Figure of Eight', qty: '1' },
+                { id: 'A2-005', name: 'Webbing', qty: '1' },
+                { id: 'A2-006', name: 'Double Pulley', qty: '1' },
+                { id: 'A2-007', name: 'Tandem Pulley', qty: '1' },
+                { id: 'A2-008', name: 'Anchor Rope', qty: '1' },
+                { id: 'A2-009', name: 'Pull Gibbs', qty: '1' }
+            ],
+            'BAG BAWAH A3': [
+                { id: 'A3-001', name: 'Carabinars', qty: '5' },
+                { id: 'A3-002', name: 'Juma', qty: '2' },
+                { id: 'A3-003', name: 'Anchor / Pick of Strap', qty: '1' },
+                { id: 'A3-004', name: 'Figure of Eight', qty: '1' },
+                { id: 'A3-005', name: 'Webbing', qty: '1' },
+                { id: 'A3-006', name: 'Double Pulley', qty: '1' },
+                { id: 'A3-007', name: 'Gibbs', qty: '1' },
+                { id: 'A3-008', name: 'Single Pulley', qty: '3' },
+                { id: 'A3-009', name: 'Pull Gibbs', qty: '1' }
+            ],
+            'ROPES BAG': [
+                { id: 'R-001', name: '12mm x 200m (Blue)', qty: '1' },
+                { id: 'R-002', name: '12mm x 200m (Yellow)', qty: '1' },
+                { id: 'R-003', name: '9mm x 200m (Orange)', qty: '1' },
+                { id: 'R-004', name: '12mm x 50m (Blue)', qty: '1' },
+                { id: 'R-005', name: '12mm x 50m (Red)', qty: '1' },
+                { id: 'R-006', name: '12mm x 50m (White)', qty: '1' },
+                { id: 'R-007', name: '12mm x 5m (Blue)', qty: '1' }
+            ],
+            'OTHER': [
+                { id: 'O-001', name: 'Rescue Harness', qty: '4' },
+                { id: 'O-002', name: 'Glove (Black/Yellow)', qty: '5' },
+                { id: 'O-003', name: 'Paraguard Stretcher', qty: '1' },
+                { id: 'O-004', name: 'Rescue Helmet', qty: '9' },
+                { id: 'O-005', name: 'Anchor Plate', qty: '1' },
+                { id: 'O-006', name: 'Stopper', qty: '2' },
+                { id: 'O-007', name: 'Webbing', qty: '3' },
+                { id: 'O-008', name: 'Ethrier', qty: '1' },
+                { id: 'O-009', name: 'Carabinars', qty: '6' },
+                { id: 'O-010', name: 'Figure of Eight', qty: '2' },
+                { id: 'O-011', name: 'Brake Barrack', qty: '1' },
+                { id: 'O-012', name: 'Single Pulley', qty: '1' },
+                { id: 'O-013', name: 'Prusik', qty: '1' }
+            ]
+        };
+
+        window.addEventListener('load', function() {
+            console.log("🚀 Loading Public Vehicle Inspection System...");
+            initializeFirebase();
+            updateCurrentDate();
+            showVehicleTypesPage();
+            
+            setTimeout(() => {
+                console.log("Firebase initialized:", !!app);
+                console.log("Firestore initialized:", !!db);
+            }, 1000);
+        });
+
+        function initializeFirebase() {
+            try {
+                if (typeof firebase === 'undefined') {
+                    console.error("❌ Firebase library not loaded");
+                    alert("Firebase library failed to load. Please check your internet connection.");
+                    return;
+                }
+                
+                app = firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+                
+                console.log("✅ Firebase initialized successfully");
+                
+            } catch (error) {
+                console.error("❌ Firebase initialization error:", error);
+                alert("Firebase initialization failed: " + error.message);
+            }
+        }
+
+        // ============= PAGE NAVIGATION FUNCTIONS =============
+        
+        function showVehicleTypesPage() {
+            currentPage = 'vehicleTypes';
+            document.getElementById('pageTitle').textContent = 'Vehicle Inspection System';
+            document.getElementById('pageDescription').textContent = 'Select vehicle type to view inspection records';
+            
+            const contentArea = document.getElementById('contentArea');
+            contentArea.innerHTML = `
+                <div class="search-filter-container">
+                    <div class="search-box">
+                        <input type="text" id="searchType" placeholder="Search vehicle type..." onkeyup="searchVehicleTypes()">
+                    </div>
+                    <button class="refresh-btn" onclick="loadVehicleTypesFromFirebase()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="loading" id="loadingMessage">
+                    <i class="fas fa-spinner fa-spin"></i> Loading vehicle types...
+                </div>
+                
+                <div class="no-data" id="noDataMessage" style="display: none;">
+                    <i class="fas fa-car"></i>
+                    <h3>No Vehicle Types Found</h3>
+                    <p>No vehicle types available in the database</p>
+                </div>
+                
+                <div id="vehicleTypesContainer" class="vehicle-type-grid" style="display: none;"></div>
+            `;
+            
+            loadVehicleTypesFromFirebase();
+        }
+
+        function loadVehicleTypesFromFirebase() {
+            if (!db) {
+                console.error("❌ Firestore not initialized");
+                document.getElementById('loadingMessage').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Firebase not initialized';
+                return;
+            }
+
+            console.log("📡 Loading vehicle types from Firebase...");
+            
+            db.collection('vehicles')
+                .onSnapshot((snapshot) => {
+                    console.log("📊 Vehicle data snapshot received:", snapshot.size, "documents");
+                    
+                    if (snapshot.empty) {
+                        document.getElementById('loadingMessage').style.display = 'none';
+                        document.getElementById('noDataMessage').style.display = 'block';
+                        return;
+                    }
+
+                    allVehiclesData = [];
+                    const vehicleTypes = new Set();
+                    
+                    snapshot.forEach((doc) => {
+                        const data = doc.data();
+                        data.id = doc.id;
+                        allVehiclesData.push(data);
+                        
+                        const type = data.vehicleType || 'Ambulance';
+                        vehicleTypes.add(type);
+                    });
+
+                    document.getElementById('loadingMessage').style.display = 'none';
+                    document.getElementById('noDataMessage').style.display = 'none';
+                    document.getElementById('vehicleTypesContainer').style.display = 'grid';
+                    
+                    const vehicleTypesContainer = document.getElementById('vehicleTypesContainer');
+                    let html = '';
+                    
+                    const typeIcons = {
+                        'Fire Truck': '🚒',
+                        'Ambulance': '🚑',
+                        'MPRV': '🚙',
+                        'RSV': '🚐',
+                        'Rapid Support Vehicle': '🚐',
+                        'Truck': '🚚',
+                        'Car': '🚗',
+                        'Van': '🚐'
+                    };
+                    
+                    vehicleTypes.forEach(type => {
+                        const count = allVehiclesData.filter(v => v.vehicleType === type || (!v.vehicleType && type === 'Ambulance')).length;
+                        const icon = typeIcons[type] || '🚗';
+                        
+                        html += `
+                            <div class="vehicle-type-card" onclick="selectVehicleType('${type.replace(/'/g, "\\'")}')">
+                                <div class="vehicle-icon">${icon}</div>
+                                <div class="vehicle-type-name">${type}</div>
+                                <div class="vehicle-count">${count} vehicles available</div>
+                            </div>
+                        `;
+                    });
+                    
+                    vehicleTypesContainer.innerHTML = html;
+                    
+                }, (error) => {
+                    console.error('❌ Error loading vehicle types:', error);
+                    document.getElementById('loadingMessage').innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error loading data from Firebase';
+                });
+        }
+
+        function searchVehicleTypes() {
+            const searchTerm = document.getElementById('searchType').value.toLowerCase();
+            const cards = document.querySelectorAll('.vehicle-type-card');
+            
+            cards.forEach(card => {
+                const typeName = card.querySelector('.vehicle-type-name').textContent.toLowerCase();
+                if (typeName.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function selectVehicleType(vehicleType) {
+            currentVehicleType = vehicleType;
+            currentPage = 'vehicleList';
+            
+            document.getElementById('pageTitle').textContent = `${vehicleType} Vehicles`;
+            document.getElementById('pageDescription').textContent = 'Select a vehicle to view inspection details';
+            
+            showVehicleListPage();
+        }
+
+        function showVehicleListPage() {
+            const contentArea = document.getElementById('contentArea');
+            
+            contentArea.innerHTML = `
+                <button class="back-button" onclick="showVehicleTypesPage()">
+                    <i class="fas fa-arrow-left"></i> Back to Vehicle Types
+                </button>
+                
+                <div class="search-filter-container">
+                    <div class="search-box">
+                        <input type="text" id="searchVehicle" placeholder="Search vehicle by number..." onkeyup="searchVehicleList()">
+                    </div>
+                    <button class="refresh-btn" onclick="loadVehicleListFromFirebase()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+                
+                <div class="loading" id="loadingMessage">
+                    <i class="fas fa-spinner fa-spin"></i> Loading vehicles...
+                </div>
+                
+                <div class="no-data" id="noDataMessage" style="display: none;">
+                    <i class="fas fa-car"></i>
+                    <h3>No Vehicles Found</h3>
+                    <p>No vehicles available for ${currentVehicleType}</p>
+                </div>
+                
+                <div id="vehicleListContainer" class="vehicle-list-grid" style="display: none;"></div>
+            `;
+            
+            loadVehicleListFromFirebase();
+        }
+
+        function loadVehicleListFromFirebase() {
+            let vehicles = [];
+            
+            vehicles = allVehiclesData.filter(v => v.vehicleType === currentVehicleType);
+            
+            console.log(`🔍 Vehicles for ${currentVehicleType}:`, vehicles.length);
+            
+            if (vehicles.length === 0) {
+                document.getElementById('loadingMessage').style.display = 'none';
+                document.getElementById('noDataMessage').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('loadingMessage').style.display = 'none';
+            document.getElementById('noDataMessage').style.display = 'none';
+            document.getElementById('vehicleListContainer').style.display = 'grid';
+            
+            const vehicleListContainer = document.getElementById('vehicleListContainer');
+            let html = '';
+            
+            vehicles.forEach(vehicle => {
+                const status = vehicle.status || 'Active';
+                const statusClass = getStatusClass(status);
+                const vehicleNumber = vehicle.vehicleNumber || vehicle.ambulanceNumber || 'N/A';
+                const ambulanceType = VEHICLE_AMBULANCE_TYPES[vehicleNumber] || vehicle.ambulanceType || vehicle.manufacturer || '';
+                
+                let badge = '';
+                if (ambulanceType) {
+                    badge = `<div class="ambulance-badge ${ambulanceType.toLowerCase()}">${ambulanceType}</div>`;
+                }
+                
+                html += `
+                    <div class="vehicle-card" onclick="selectVehicle('${vehicle.id}')">
+                        <div class="vehicle-number">${vehicleNumber} ${badge}</div>
+                        <div class="vehicle-type">${vehicle.vehicleType || 'Ambulance'}</div>
+                        <div class="vehicle-status ${statusClass}">${status}</div>
+                    </div>
+                `;
+            });
+            
+            vehicleListContainer.innerHTML = html;
+        }
+
+        function searchVehicleList() {
+            const searchTerm = document.getElementById('searchVehicle').value.toLowerCase();
+            const cards = document.querySelectorAll('.vehicle-card');
+            
+            cards.forEach(card => {
+                const vehicleNumber = card.querySelector('.vehicle-number').textContent.toLowerCase();
+                if (vehicleNumber.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function selectVehicle(vehicleId) {
+            currentVehicleId = vehicleId;
+            currentPage = 'vehicleDetail';
+            
+            const vehicle = allVehiclesData.find(v => v.id === vehicleId);
+            if (!vehicle) {
+                alert("Vehicle data not found!");
+                return;
+            }
+            
+            currentVehicleData = vehicle;
+            
+            const vehicleNumber = vehicle.vehicleNumber || vehicle.ambulanceNumber || 'N/A';
+            
+            document.getElementById('pageTitle').textContent = `${vehicleNumber} - Inspection Records`;
+            document.getElementById('pageDescription').textContent = `${vehicle.vehicleType || 'Ambulance'} - Daily inspection history`;
+            
+            showVehicleDetailPage(vehicle);
+        }
+
+        function showVehicleDetailPage(vehicle) {
+            const vehicleNumber = vehicle.vehicleNumber || vehicle.ambulanceNumber || 'N/A';
+            const ambulanceType = VEHICLE_AMBULANCE_TYPES[vehicleNumber] || vehicle.ambulanceType || vehicle.manufacturer || '';
+            const today = new Date().toISOString().split('T')[0];
+            currentSelectedDate = today;
+            
+            const contentArea = document.getElementById('contentArea');
+            
+            contentArea.innerHTML = `
+                <button class="back-button" onclick="selectVehicleType('${currentVehicleType.replace(/'/g, "\\'")}')">
+                    <i class="fas fa-arrow-left"></i> Back to ${currentVehicleType} List
+                </button>
+                
+                <div class="vehicle-detail-container">
+                    <div class="vehicle-info-simple">
+                        <h2><i class="fas fa-info-circle"></i> Vehicle Information</h2>
+                        <div class="vehicle-info-row">
+                            <div class="info-item">
+                                <div class="info-label">VEHICLE NUMBER</div>
+                                <div class="info-value">${vehicleNumber}</div>
+                            </div>
+                            <div class="info-item">
+                                <div class="info-label">VEHICLE TYPE</div>
+                                <div class="info-value">${vehicle.vehicleType || 'Ambulance'}</div>
+                            </div>
+                            ${ambulanceType ? `
+                                <div class="info-item">
+                                    <div class="info-label">AMBULANCE TYPE</div>
+                                    <div class="info-value ${ambulanceType.toLowerCase()}">${ambulanceType}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="inspection-date-card">
+                        <div class="date-header">
+                            <div class="date-title">Select Inspection Date</div>
+                        </div>
+                        <div class="date-selection-area">
+                            <div class="date-picker-container">
+                                <i class="fas fa-calendar-alt"></i>
+                                <input type="text" id="datePickerInput" class="date-picker-input" placeholder="Select a date...">
+                            </div>
+                            <div class="date-actions">
+                                <button class="action-btn today-btn" onclick="selectToday()">
+                                    <i class="fas fa-calendar-day"></i> Today
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="inspectionDataTable">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i> Loading inspection data for selected date...
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            initializeDatePicker();
+            loadInspectionDataForDate(today);
+        }
+
+        function initializeDatePicker() {
+            const dateInput = document.getElementById('datePickerInput');
+            
+            flatpickr(dateInput, {
+                dateFormat: "Y-m-d",
+                maxDate: "today",
+                defaultDate: new Date().toISOString().split('T')[0],
+                onChange: function(selectedDates, dateStr) {
+                    if (dateStr) {
+                        currentSelectedDate = dateStr;
+                        loadInspectionDataForDate(dateStr);
+                    }
+                }
+            });
+        }
+
+        function selectToday() {
+            const today = new Date().toISOString().split('T')[0];
+            currentSelectedDate = today;
+            
+            const dateInput = document.getElementById('datePickerInput');
+            dateInput.value = today;
+            dateInput._flatpickr.setDate(today, true);
+            
+            loadInspectionDataForDate(today);
+        }
+
+        function loadInspectionDataForDate(dateStr) {
+            if (!db || !currentVehicleId) {
+                showNoInspectionData("Firebase not initialized");
+                return;
+            }
+
+            console.log(`📡 Loading inspection data for ${dateStr} - Vehicle ID: ${currentVehicleId}`);
+            
+            const container = document.getElementById('inspectionDataTable');
+            container.innerHTML = `
+                <div class="loading">
+                    <i class="fas fa-spinner fa-spin"></i> Loading inspection data for ${formatDate(new Date(dateStr))}...
+                </div>
+            `;
+            
+            const dailyInspectionKey = `daily_${dateStr}`;
+            
+            db.collection('vehicles')
+                .doc(currentVehicleId)
+                .get()
+                .then((doc) => {
+                    if (!doc.exists) {
+                        showNoInspectionData("Vehicle data not found");
+                        return;
+                    }
+                    
+                    const vehicleData = doc.data();
+                    console.log("✅ Vehicle data found:", vehicleData);
+                    
+                    let dailyData = vehicleData[dailyInspectionKey];
+                    
+                    if (!dailyData) {
+                        console.log("⚠️ Daily data not found in root. Checking alternative structures...");
+                        
+                        if (vehicleData.inspections && vehicleData.inspections[dailyInspectionKey]) {
+                            dailyData = vehicleData.inspections[dailyInspectionKey];
+                            console.log("✅ Found in inspections object");
+                        }
+                        
+                        const dateOnlyKey = dateStr;
+                        if (vehicleData[dateOnlyKey]) {
+                            dailyData = vehicleData[dateOnlyKey];
+                            console.log("✅ Found with date-only key");
+                        }
+                        
+                        const timestampKeys = Object.keys(vehicleData).filter(key => key.includes(dateStr));
+                        if (timestampKeys.length > 0) {
+                            dailyData = vehicleData[timestampKeys[0]];
+                            console.log("✅ Found in timestamp key:", timestampKeys[0]);
+                        }
+                    }
+                    
+                    if (!dailyData) {
+                        showNoInspectionData(`No inspection records found for ${formatDate(new Date(dateStr))}`);
+                        return;
+                    }
+                    
+                    console.log("✅ Daily data found:", dailyData);
+                    console.log("- inspection0800 exists:", !!dailyData.inspection0800);
+                    console.log("- inspection2000 exists:", !!dailyData.inspection2000);
+                    
+                    const inspection0800 = dailyData.inspection0800;
+                    const inspection2000 = dailyData.inspection2000;
+                    
+                    // FIX: Pastikan equipment inspection data ada
+                    if (inspection0800) {
+                        inspection0800.equipmentInspectionData = inspection0800.equipmentInspectionData || [];
+                    }
+                    if (inspection2000) {
+                        inspection2000.equipmentInspectionData = inspection2000.equipmentInspectionData || [];
+                    }
+                    
+                    if (!inspection0800 && !inspection2000) {
+                        showNoInspectionData(`No inspection data for selected date`);
+                        return;
+                    }
+                    
+                    displayInspectionDataTable(dateStr, inspection0800, inspection2000);
+                    
+                }).catch((error) => {
+                    console.error('❌ Error loading inspection data:', error);
+                    showNoInspectionData("Error loading inspection data: " + error.message);
+                });
+        }
+
+        function displayInspectionDataTable(dateStr, inspection0800, inspection2000) {
+            const container = document.getElementById('inspectionDataTable');
+            
+            const vehicleNumber = currentVehicleData.vehicleNumber || currentVehicleData.ambulanceNumber || '';
+            const ambulanceType = VEHICLE_AMBULANCE_TYPES[vehicleNumber] || 
+                                 currentVehicleData.ambulanceType || 
+                                 currentVehicleData.manufacturer || '';
+            
+            // FIX: Dapatkan vehicle type yang spesifik
+            let specificVehicleType = '';
+            if (currentVehicleData) {
+                if (currentVehicleData.fireTruckType) {
+                    specificVehicleType = currentVehicleData.fireTruckType;
+                } else if (currentVehicleData.vehicleType) {
+                    const vehicleType = currentVehicleData.vehicleType.toUpperCase();
+                    if (vehicleType.includes('FT1')) specificVehicleType = 'FT1';
+                    else if (vehicleType.includes('FT2')) specificVehicleType = 'FT2';
+                    else if (vehicleType.includes('RSV')) specificVehicleType = 'RSV S1';
+                    else specificVehicleType = currentVehicleType;
+                }
+            }
+            
+            const isFireTruck = currentVehicleType === 'Fire Truck' || 
+                               (currentVehicleData && currentVehicleData.vehicleType === 'Fire Truck');
+            
+            const isRSV = currentVehicleType === 'RSV' || 
+                         currentVehicleType === 'Rapid Support Vehicle' ||
+                         (currentVehicleData && currentVehicleData.vehicleType === 'Rapid Support Vehicle');
+            
+            const isAmbulance = currentVehicleType === 'Ambulance' || 
+                               (currentVehicleData && currentVehicleData.vehicleType === 'Ambulance') ||
+                               currentVehicleData.ambulanceType ||
+                               currentVehicleData.ambulanceNumber;
+            
+            const isMPRV = currentVehicleType === 'MPRV';
+            const isAB4 = ambulanceType === 'AB4';
+            const isAB1 = ambulanceType === 'AB1';
+            
+            console.log(`🔍 DEBUG: Vehicle Type: ${currentVehicleType}, Specific Type: ${specificVehicleType}, Ambulance Type: ${ambulanceType}`);
+            
+            let html = '';
+            
+            html += `
+                <div class="report-actions">
+                    <div class="report-header-info">
+                        <h3><i class="fas fa-clipboard-list"></i> Inspection Report - ${formatDate(new Date(dateStr))}</h3>
+                        <div class="vehicle-subtitle">
+                            <span><i class="fas fa-car"></i> ${vehicleNumber || 'N/A'}</span>
+                            <span><i class="fas fa-tag"></i> ${specificVehicleType || currentVehicleType}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            html += `
+                <div class="time-slot-tabs">
+                    ${inspection0800 ? `
+                        <div class="time-tab active" id="tab0800" onclick="switchTimeTab('0800')">
+                            <i class="fas fa-sun"></i> 0800 – 2000
+                        </div>
+                    ` : ''}
+                    ${inspection2000 ? `
+                        <div class="time-tab ${!inspection0800 ? 'active' : ''}" id="tab2000" onclick="switchTimeTab('2000')">
+                            <i class="fas fa-moon"></i> 2000 – 0800
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            html += `
+                <div class="inspection-tables">
+                    ${inspection0800 ? `
+                        <div class="time-table active" id="table0800">
+                            ${generateInspectionTable(dateStr, '0800', inspection0800, isAmbulance, isMPRV, isRSV, isFireTruck, isAB4, isAB1)}
+                        </div>
+                    ` : ''}
+                    ${inspection2000 ? `
+                        <div class="time-table ${!inspection0800 ? 'active' : ''}" id="table2000">
+                            ${generateInspectionTable(dateStr, '2000', inspection2000, isAmbulance, isMPRV, isRSV, isFireTruck, isAB4, isAB1)}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            container.innerHTML = html;
+        }
+
+        // ============= GENERATE INSPECTION TABLE =============
+        function generateInspectionTable(dateStr, timeSlot, inspectionData, isAmbulance, isMPRV, isRSV, isFireTruck, isAB4, isAB1) {
+            const vehicleNumber = currentVehicleData.vehicleNumber || currentVehicleData.ambulanceNumber || '';
+            const ambulanceType = VEHICLE_AMBULANCE_TYPES[vehicleNumber] || 
+                                 currentVehicleData.ambulanceType || 
+                                 currentVehicleData.manufacturer || '';
+            
+            let html = `
+                <div class="time-table-header">
+                    <h4><i class="fas ${timeSlot === '0800' ? 'fa-sun' : 'fa-moon'}"></i> ${timeSlot === '0800' ? 'Day Shift (0800-2000)' : 'Night Shift (2000-0800)'}</h4>
+                    <div class="inspector-info-header">
+                        <div class="inspector-shift-info">
+                            <span><i class="fas fa-user"></i> Inspector: ${inspectionData.inspectBy || 'N/A'}</span>
+                            <span><i class="fas fa-clock"></i> Shift: ${inspectionData.shift || 'N/A'}</span>
+                        </div>
+                        <div class="export-actions">
+                            <button class="mini-export-btn view-pdf-btn" onclick="viewPDF('${dateStr}', '${timeSlot}')">
+                                <i class="fas fa-eye"></i> View PDF
+                            </button>
+                            <button class="mini-export-btn" onclick="confirmPDFExport('${dateStr}', '${timeSlot}')">
+                                <i class="fas fa-file-pdf"></i> Export PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // ========== 1. VEHICLE INSPECTION TABLE ==========
+            const vehicleData = inspectionData.vehicleInspectionData || [];
+            const vehicleItems = isFireTruck ? FIRE_TRUCK_VEHICLE_INSPECTION_ITEMS : 
+                                (isAmbulance || isMPRV || isRSV) ? VEHICLE_INSPECTION_ITEMS : [];
+            
+            if (vehicleItems.length > 0) {
+                html += `
+                    <div class="inspection-table-section">
+                        <h5><i class="fas fa-car"></i> Vehicle Inspection ${isFireTruck ? '(Fire Truck)' : ''}</h5>
+                        <div class="table-responsive">
+                            <table class="inspection-table">
+                                <thead>
+                                    <tr>
+                                        <th width="60">No.</th>
+                                        <th>Inspection Item</th>
+                                        <th width="80">Quantity</th>
+                                        <th width="120">Status</th>
+                                        <th width="200">Remarks</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+                
+                vehicleItems.forEach((item, index) => {
+                    const itemData = vehicleData[index] || {};
+                    const isTextField = item.name.includes("LEVEL") || 
+                                       item.name.includes("MILEAGE") || 
+                                       item.name.includes("ODOMETER");
+                    let statusValue = '';
+                    let statusClass = '';
+                    
+                    if (isTextField) {
+                        statusValue = itemData.value || 'NOT RECORDED';
+                        statusClass = itemData.value ? 'textfield-value' : 'textfield-empty';
+                        
+                        if (item.name === "FUEL LEVEL" && itemData.value && !itemData.value.includes("%")) {
+                            statusValue = itemData.value + "%";
+                        }
+                    } else {
+                        statusValue = itemData.checked ? 'OK ✓' : 'NOT RECORDED ✗';
+                        statusClass = itemData.checked ? 'status-ok' : 'status-not-recorded';
+                    }
+                    
+                    html += `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td><strong>${item.name}</strong></td>
+                            <td>${item.qty}</td>
+                            <td><span class="status-badge ${statusClass}">${statusValue}</span></td>
+                            <td>${itemData.remarks || '-'}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // ========== 2. MEDICAL INSPECTION (AMBULANCE SAHAJA) ==========
+            if (isAmbulance) {
+                const medicalItems = isAB4 ? MEDICAL_INSPECTION_ITEMS_AB4 : 
+                                  isAB1 ? MEDICAL_INSPECTION_ITEMS_AB1 : [];
+                const medicalData = inspectionData.medicalInspectionData || [];
+                
+                if (medicalData && medicalData.length > 0) {
+                    html += `
+                        <div class="inspection-table-section">
+                            <h5><i class="fas fa-heartbeat"></i> Medical Response Inspection ${ambulanceType ? `(${ambulanceType})` : ''}</h5>
+                                <div class="medical-timestamp">
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="inspection-table">
+                                    <thead>
+                                        <tr>
+                                            <th width="60">No.</th>
+                                            <th>Inspection Item</th>
+                                            <th width="80">Quantity</th>
+                                            <th width="120">Status</th>
+                                            <th width="200">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+                    
+                    medicalItems.forEach((item, index) => {
+                        const itemData = medicalData[index] || {};
+                        
+                        let statusValue = '';
+                        let statusClass = '';
+                        
+                        if (item.name.includes("MEDICAL OXYGEN")) {
+                            const oxygenValue = parseInt(itemData.value) || 0;
+                            statusValue = itemData.value ? `${itemData.value}%` : 'NOT RECORDED';
+                            statusClass = itemData.value ? 'textfield-value' : 'textfield-empty';
+                            
+                            if (oxygenValue < 25 && oxygenValue > 0) {
+                                statusClass = 'status-warning';
+                                statusValue = `${itemData.value}% ⚠️`;
+                            }
+                        } else {
+                            const isChecked = itemData.checked || false;
+                            statusValue = isChecked ? 'OK ✓' : 'NOT RECORDED ✗';
+                            statusClass = isChecked ? 'status-ok' : 'status-not-recorded';
+                        }
+                        
+                        html += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td><strong>${item.name}</strong></td>
+                                <td>${item.qty}</td>
+                                <td><span class="status-badge ${statusClass}">${statusValue}</span></td>
+                                <td>${itemData.remarks || '-'}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="inspection-table-section">
+                            <h5><i class="fas fa-heartbeat"></i> Medical Response Inspection ${ambulanceType ? `(${ambulanceType})` : ''}</h5>
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i> No medical inspection data recorded
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // ========== 3. EQUIPMENT INSPECTION (RSV SAHAJA) ==========
+            if (isRSV) {
+                const equipmentData = inspectionData.equipmentInspectionData || {};
+                
+                html += `
+                    <div class="inspection-table-section">
+                        <h5><i class="fas fa-folder-open"></i> Equipment Inspection Summary (RSV)</h5>
+                        <div class="equipment-summary-grid">
+                `;
+                
+                Object.keys(RSV_CATEGORY_EQUIPMENT).forEach(category => {
+                    const categoryItems = RSV_CATEGORY_EQUIPMENT[category];
+                    const categoryData = equipmentData[category] || {};
+                    const itemsData = categoryData.items || [];
+                    
+                    let foundCount = 0;
+                    if (itemsData.length > 0) {
+                        foundCount = itemsData.filter(item => item.inspected).length;
+                    }
+                    
+                    const totalCount = categoryItems.length;
+                    const percentage = totalCount > 0 ? Math.round((foundCount / totalCount) * 100) : 0;
+                    
+                    html += `
+                        <div class="equipment-category-summary">
+                            <div class="category-header">
+                                <i class="fas ${getCategoryIcon(category)}"></i>
+                                <span class="category-name">${category}</span>
+                            </div>
+                            <div class="category-stats">
+                                <span class="count">${foundCount}/${totalCount}</span>
+                                <span class="percentage">${percentage}%</span>
+                            </div>
+                            <button class="view-details-btn" onclick="viewEquipmentCategory('${category}', '${timeSlot}', '${dateStr}')">
+                                <i class="fas fa-eye"></i> View Details
+                            </button>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // ========== 4. EQUIPMENT INSPECTION (FIRE TRUCK SAHAJA) ==========
+            if (isFireTruck) {
+                const equipmentItems = FIRE_TRUCK_EQUIPMENT_INSPECTION_ITEMS;
+                const equipmentData = inspectionData.equipmentInspectionData || [];
+                
+                if (equipmentItems.length > 0) {
+                    html += `
+                        <div class="inspection-table-section">
+                            <h5><i class="fas fa-fire-extinguisher"></i> Equipment Inspection (Fire Truck)</h5>
+                            <div class="table-responsive">
+                                <table class="inspection-table">
+                                    <thead>
+                                        <tr>
+                                            <th width="60">No.</th>
+                                            <th>Equipment Item</th>
+                                            <th width="80">Required Qty</th>
+                                            <th width="120">Status</th>
+                                            <th width="200">Remarks</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                    `;
+                    
+                    equipmentItems.forEach((item, index) => {
+                        const itemData = equipmentData[index] || {};
+                        const statusValue = itemData.checked ? 'OK ✓' : 'NOT RECORDED ✗';
+                        const statusClass = itemData.checked ? 'status-ok' : 'status-not-recorded';
+                        
+                        html += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td><strong>${item.name}</strong></td>
+                                <td>${item.qty}</td>
+                                <td><span class="status-badge ${statusClass}">${statusValue}</span></td>
+                                <td>${itemData.remarks || '-'}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // ========== ADDITIONAL INFO SECTION ==========
+            html += `
+                <div class="additional-info-section">
+                    <div class="info-grid">
+            `;
+            
+            if (isAmbulance) {
+                html += `
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-user-md"></i> Medic</div>
+                            <div class="info-value">${inspectionData.medic || 'N/A'}</div>
+                        </div>
+                `;
+            }
+            
+            html += `
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-user-tie"></i> SWC/WC</div>
+                            <div class="info-value">${inspectionData.swcwc || 'N/A'}</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-label"><i class="fas fa-clock"></i> Timestamp</div>
+                            <div class="info-value">${inspectionData.timestamp ? formatTimeDisplay(inspectionData.timestamp) : 'N/A'}</div>
+                        </div>
+                    </div>
+            `;
+            
+            if (inspectionData.remarks) {
+                html += `
+                    <div class="remarks-section">
+                        <div class="info-label"><i class="fas fa-comment"></i> Remarks</div>
+                        <div class="remarks-content">${inspectionData.remarks}</div>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            
+            return html;
+        }
+
+        function getCategoryIcon(category) {
+            const iconMap = {
+                'BAG ATAS A1': 'fa-briefcase',
+                'BAG ATAS A2': 'fa-briefcase',
+                'BAG BAWAH A3': 'fa-suitcase',
+                'ROPES BAG': 'fa-archive',
+                'OTHER': 'fa-box'
+            };
+            return iconMap[category] || 'fa-box';
+        }
+
+        function switchTimeTab(timeSlot) {
+            document.querySelectorAll('.time-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.time-table').forEach(table => {
+                table.classList.remove('active');
+            });
+            
+            document.getElementById(`tab${timeSlot}`).classList.add('active');
+            document.getElementById(`table${timeSlot}`).classList.add('active');
+        }
+
+        function showNoInspectionData(message) {
+            const container = document.getElementById('inspectionDataTable');
+            container.innerHTML = `
+                <div class="no-inspection-data">
+                    <i class="fas fa-clipboard"></i>
+                    <h4>No Inspection Data</h4>
+                    <p>${message}</p>
+                    <p class="help-text">Select another date or check if inspection was performed.</p>
+                </div>
+            `;
+        }
+
+        function viewEquipmentCategory(category, timeSlot, dateStr) {
+            if (!currentVehicleId || !dateStr || !timeSlot) {
+                alert("Missing data to load equipment!");
+                return;
+            }
+
+            console.log(`🔍 Loading equipment data for ${category} - ${timeSlot} - ${dateStr}`);
+            
+            const dailyInspectionKey = `daily_${dateStr}`;
+            
+            db.collection('vehicles')
+                .doc(currentVehicleId)
+                .get()
+                .then((doc) => {
+                    if (!doc.exists) {
+                        alert("Vehicle data not found!");
+                        return;
+                    }
+                    
+                    const vehicleData = doc.data();
+                    const dailyData = vehicleData[dailyInspectionKey];
+                    
+                    if (!dailyData) {
+                        alert("No inspection data found for selected date!");
+                        return;
+                    }
+                    
+                    const inspectionData = timeSlot === '0800' ? dailyData.inspection0800 : dailyData.inspection2000;
+                    if (!inspectionData) {
+                        alert("No inspection data found for selected time slot!");
+                        return;
+                    }
+                    
+                    const equipmentData = inspectionData.equipmentInspectionData || {};
+                    showEquipmentPopup(category, equipmentData, timeSlot, dateStr);
+                    
+                }).catch((error) => {
+                    console.error('❌ Error loading equipment data:', error);
+                    alert("Error loading equipment data!");
+                });
+        }
+
+        function showEquipmentPopup(category, equipmentData, timeSlot, dateStr) {
+            const categoryEquipment = RSV_CATEGORY_EQUIPMENT[category] || [];
+            const categoryData = equipmentData[category] || {};
+            const itemsData = categoryData.items || [];
+            
+            let html = `
+                <div class="equipment-modal-content">
+                    <div class="equipment-modal-header">
+                        <h3><i class="fas fa-folder-open"></i> ${category} - Equipment Items</h3>
+                        <span style="font-size: 12px; margin-left: 10px;">(${timeSlot} - ${dateStr})</span>
+                        <button class="modal-close" onclick="closeEquipmentModal()">&times;</button>
+                    </div>
+                    <div class="equipment-modal-body">
+                        <div class="table-responsive">
+                            <table class="equipment-table">
+                                <thead>
+                                    <tr>
+                                        <th width="40">No.</th>
+                                        <th>Equipment Item</th>
+                                        <th width="100">Required Qty</th>
+                                        <th width="100">Status</th>
+                                        <th width="100">Found Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+            `;
+            
+            categoryEquipment.forEach((item, index) => {
+                let storedItem = null;
+                let foundQty = 0;
+                let isInspected = false;
+                
+                if (itemsData && itemsData.length > 0) {
+                    storedItem = itemsData.find(i => {
+                        if (i && i.id) {
+                            return i.id === item.id || 
+                                   (i.name && item.name && i.name.toLowerCase().includes(item.name.toLowerCase().split(' ')[0]));
+                        }
+                        return false;
+                    });
+                    
+                    if (storedItem) {
+                        foundQty = storedItem.inspectedQty || storedItem.value || 0;
+                        isInspected = storedItem.inspected || storedItem.checked || false;
+                    }
+                }
+                
+                const status = isInspected ? 'OK ✓' : 'NOT RECORDED ✗';
+                const statusClass = isInspected ? 'status-ok' : 'status-not-recorded';
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${item.name}</td>
+                        <td>${item.qty}</td>
+                        <td><span class="status-badge ${statusClass}">${status}</span></td>
+                        <td class="equipment-qty-display">${foundQty}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="equipment-modal-footer">
+                        <button class="btn-close" onclick="closeEquipmentModal()">Close</button>
+                    </div>
+                </div>
+            `;
+            
+            const modal = document.createElement('div');
+            modal.className = 'equipment-modal-overlay';
+            modal.id = 'equipmentModal';
+            modal.innerHTML = html;
+            document.body.appendChild(modal);
+            
+            setTimeout(() => {
+                modal.style.opacity = '1';
+                modal.querySelector('.equipment-modal-content').style.transform = 'translateY(0)';
+            }, 10);
+        }
+
+        function closeEquipmentModal() {
+            const modal = document.getElementById('equipmentModal');
+            if (modal) {
+                modal.querySelector('.equipment-modal-content').style.transform = 'translateY(-20px)';
+                modal.style.opacity = '0';
+                
+                setTimeout(() => {
+                    modal.remove();
+                }, 300);
+            }
+        }
+
+        function confirmPDFExport(dateStr, timeSlot) {
+            const message = `Download ${timeSlot === '0800' ? 'Day Shift' : 'Night Shift'} Report for ${formatDate(new Date(dateStr))}?`;
+            
+            const modal = document.createElement('div');
+            modal.className = 'equipment-modal-overlay';
+            modal.id = 'confirmPDFModal';
+            modal.innerHTML = `
+                <div class="equipment-modal-content" style="max-width: 500px;">
+                    <div class="equipment-modal-header">
+                        <h3><i class="fas fa-file-pdf"></i> Confirm PDF Download</h3>
+                        <button class="modal-close" onclick="closeConfirmModal()">&times;</button>
+                    </div>
+                    <div class="equipment-modal-body" style="text-align: center; padding: 30px;">
+                        <div style="font-size: 18px; margin-bottom: 20px;">
+                            ${message}
+                        </div>
+                        <div style="margin-bottom: 25px; color: #666;">
+                            <i class="fas fa-info-circle"></i> The PDF will be downloaded to your device.
+                        </div>
+                        <div class="modal-actions" style="display: flex; gap: 15px; justify-content: center;">
+                            <button class="btn-close" onclick="closeConfirmModal()" style="background: #6c757d;">No, Cancel</button>
+                            <button class="view-details-btn" onclick="proceedPDFExport('${dateStr}', '${timeSlot}')" style="background: #28a745;">
+                                Yes, Download PDF
+                            </button>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <button class="view-details-btn" onclick="viewPDF('${dateStr}', '${timeSlot}')" style="background: #007bff; margin-top: 10px;">
+                                <i class="fas fa-eye"></i> View PDF First (Preview)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            setTimeout(() => {
+                modal.style.opacity = '1';
+                modal.querySelector('.equipment-modal-content').style.transform = 'translateY(0)';
+            }, 10);
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmPDFModal');
+            if (modal) {
+                modal.querySelector('.equipment-modal-content').style.transform = 'translateY(-20px)';
+                modal.style.opacity = '0';
+                
+                setTimeout(() => {
+                    modal.remove();
+                }, 300);
+            }
+        }
+
+        function proceedPDFExport(dateStr, timeSlot) {
+            closeConfirmModal();
+            exportShiftPDF(dateStr, timeSlot);
+        }
+
+        function viewPDF(dateStr, timeSlot) {
+            if (!currentVehicleId || !dateStr) {
+                alert("Missing data for PDF generation!");
+                return;
+            }
+            
+            console.log(`👁️ Generating PDF preview for ${dateStr} - ${timeSlot}`);
+            
+            const dailyInspectionKey = `daily_${dateStr}`;
+            
+            db.collection('vehicles')
+                .doc(currentVehicleId)
+                .get()
+                .then(async (doc) => {
+                    if (!doc.exists) {
+                        alert("Vehicle data not found!");
+                        return;
+                    }
+                    
+                    const vehicleData = doc.data();
+                    const dailyData = vehicleData[dailyInspectionKey];
+                    
+                    if (!dailyData) {
+                        alert("No inspection data found for selected date!");
+                        return;
+                    }
+                    
+                    const inspectionData = timeSlot === '0800' ? dailyData.inspection0800 : dailyData.inspection2000;
+                    if (!inspectionData) {
+                        alert("No inspection data found for selected time slot!");
+                        return;
+                    }
+                    
+                    // Dapatkan data untuk kedua-dua shift untuk Inspection Details table
+                    let inspection2000Data = null;
+                    if (timeSlot === '0800') {
+                        inspection2000Data = dailyData.inspection2000 || null;
+                    }
+                    
+                    // Sediakan data lengkap untuk PDF generation
+                    const pdfData = {
+                        inspectionData: inspectionData,
+                        inspection0800: timeSlot === '0800' ? inspectionData : null,
+                        inspection2000: timeSlot === '2000' ? inspectionData : inspection2000Data
+                    };
+                    
+                    generatePDFPreview(dateStr, pdfData, false, timeSlot);
+                    
+                }).catch((error) => {
+                    console.error('❌ Error loading data for PDF preview:', error);
+                    alert("Error loading data for PDF preview!");
+                });
+        }
+
+        async function generatePDFPreview(dateStr, data, isFullReport, timeSlot = null) {
+            try {
+                const { jsPDF } = window.jspdf;
+                
+                if (!jsPDF) {
+                    alert("PDF library not loaded. Please check your internet connection.");
+                    return;
+                }
+                
+                const doc = new jsPDF('p', 'mm', 'a4');
+                
+                if (isFullReport) {
+                    // Untuk full report (kedua-dua shift)
+                    if (data.inspection0800) {
+                        await generateShiftPDFContent(doc, dateStr, '0800', data.inspection0800, 1);
+                    }
+                    
+                    if (data.inspection2000) {
+                        doc.addPage();
+                        await generateShiftPDFContent(doc, dateStr, '2000', data.inspection2000, 2);
+                    }
+                } else {
+                    // Untuk single shift (view atau export satu shift sahaja)
+                    await generateShiftPDFContent(doc, dateStr, timeSlot, data.inspectionData, 1);
+                }
+                
+                const pdfBlob = doc.output('blob');
+                const pdfUrl = URL.createObjectURL(pdfBlob);
+                
+                // Buka PDF dalam tab baru
+                window.open(pdfUrl, '_blank');
+                
+                showPDFPreviewModal(pdfUrl, dateStr, timeSlot, isFullReport);
+                
+            } catch (error) {
+                console.error('❌ Error generating PDF:', error);
+                alert("Error generating PDF: " + error.message);
+            }
+        }
+
+        function showPDFPreviewModal(pdfUrl, dateStr, timeSlot, isFullReport) {
+            const vehicleNumber = currentVehicleData.vehicleNumber || currentVehicleData.ambulanceNumber || 'N/A';
+            const fileName = isFullReport 
+                ? `Full_Inspection_${vehicleNumber}_${dateStr}.pdf`
+                : `Inspection_${vehicleNumber}_${dateStr}_${timeSlot}.pdf`;
+            
+            const modal = document.createElement('div');
+            modal.className = 'equipment-modal-overlay';
+            modal.id = 'pdfPreviewModal';
+            modal.innerHTML = `
+                <div class="equipment-modal-content" style="max-width: 700px; max-height: 90vh;">
+                    <div class="equipment-modal-header">
+                        <h3><i class="fas fa-file-pdf"></i> PDF Preview</h3>
+                        <span style="font-size: 12px;">${fileName}</span>
+                        <button class="modal-close" onclick="closePDFPreviewModal()">&times;</button>
+                    </div>
+                    <div class="equipment-modal-body" style="padding: 20px;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <div style="font-size: 16px; margin-bottom: 15px;">
+                                PDF is ready. You can:
+                            </div>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 15px; align-items: center;">
+                                <div style="display: flex; gap: 15px;">
+                                    <button class="view-details-btn" onclick="downloadPDFFromPreview('${pdfUrl}', '${fileName}')" style="background: #28a745;">
+                                        <i class="fas fa-download"></i> Download PDF
+                                    </button>
+                                    <button class="btn-close" onclick="closePDFPreviewModal()">
+                                        Close Preview
+                                    </button>
+                                </div>
+                                
+                                <div style="font-size: 14px; color: #666; margin-top: 10px;">
+                                    <i class="fas fa-external-link-alt"></i> PDF has been opened in a new tab.
+                                    If it didn't open, <a href="${pdfUrl}" target="_blank" style="color: #007bff; text-decoration: underline;">click here</a>.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="border-top: 1px solid #eee; padding-top: 20px; margin-top: 20px;">
+                            <div style="font-size: 14px; color: #666; text-align: center;">
+                                <i class="fas fa-info-circle"></i> You can also right-click on the PDF in the new tab and select "Save As" to download.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            setTimeout(() => {
+                modal.style.opacity = '1';
+                modal.querySelector('.equipment-modal-content').style.transform = 'translateY(0)';
+            }, 10);
+        }
+
+        function closePDFPreviewModal() {
+            const modal = document.getElementById('pdfPreviewModal');
+            if (modal) {
+                modal.querySelector('.equipment-modal-content').style.transform = 'translateY(-20px)';
+                modal.style.opacity = '0';
+                
+                setTimeout(() => {
+                    modal.remove();
+                }, 300);
+            }
+        }
+
+        function downloadPDFFromPreview(pdfUrl, fileName) {
+            const link = document.createElement('a');
+            link.href = pdfUrl;
+            link.download = fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            closePDFPreviewModal();
+        }
+
+        function exportShiftPDF(dateStr, timeSlot) {
+            if (!currentVehicleId || !dateStr || !timeSlot) {
+                alert("Missing data for PDF generation!");
+                return;
+            }
+            
+            console.log(`📄 Generating PDF for ${dateStr} - ${timeSlot}`);
+            
+            const dailyInspectionKey = `daily_${dateStr}`;
+            
+            db.collection('vehicles')
+                .doc(currentVehicleId)
+                .get()
+                .then((doc) => {
+                    if (!doc.exists) {
+                        alert("Vehicle data not found!");
+                        return;
+                    }
+                    
+                    const vehicleData = doc.data();
+                    const dailyData = vehicleData[dailyInspectionKey];
+                    
+                    if (!dailyData) {
+                        alert("No inspection data found for selected date!");
+                        return;
+                    }
+                    
+                    const inspectionData = timeSlot === '0800' ? dailyData.inspection0800 : dailyData.inspection2000;
+                    if (!inspectionData) {
+                        alert("No inspection data found for selected time slot!");
+                        return;
+                    }
+                    
+                    generateShiftPDF(dateStr, timeSlot, inspectionData);
+                    
+                }).catch((error) => {
+                    console.error('❌ Error loading data for PDF:', error);
+                    alert("Error loading data for PDF generation!");
+                });
+        }
+
+        async function generateShiftPDF(dateStr, timeSlot, inspectionData) {
+            try {
+                const { jsPDF } = window.jspdf;
+                
+                if (!jsPDF) {
+                    alert("PDF library not loaded. Please check your internet connection.");
+                    return;
+                }
+                
+                const doc = new jsPDF('p', 'mm', 'a4');
+                await generateShiftPDFContent(doc, dateStr, timeSlot, inspectionData, 1);
+                
+                const vehicleNumber = currentVehicleData.vehicleNumber || currentVehicleData.ambulanceNumber || 'N/A';
+                const fileName = `Inspection_${vehicleNumber}_${dateStr}_${timeSlot}.pdf`;
+                doc.save(fileName);
+                
+                console.log('✅ PDF generated successfully');
+                
+            } catch (error) {
+                console.error('❌ Error generating PDF:', error);
+                alert("Error generating PDF: " + error.message);
+            }
+        }
+
+        // ========== FUNGSI UNTUK DAPATKAN RSV TYPE ==========
+        function getRSVTypeFromData(vehicleData) {
+            if (!vehicleData) return 'S1'; // default
+            
+            // Check dari fireTruckType (jika ada)
+            if (vehicleData.fireTruckType) {
+                const type = vehicleData.fireTruckType.toUpperCase();
+                if (type.includes('S1')) return 'S1';
+                if (type.includes('S4')) return 'S4';
+                if (type.includes('S5')) return 'S5';
+                return 'S1';
+            }
+            
+            // Check dari vehicleType
+            if (vehicleData.vehicleType) {
+                const type = vehicleData.vehicleType.toUpperCase();
+                if (type.includes('RSV S1') || type.includes('RSV_S1') || type.includes('RSV1')) return 'S1';
+                if (type.includes('RSV S4') || type.includes('RSV_S4') || type.includes('RSV4')) return 'S4';
+                if (type.includes('RSV S5') || type.includes('RSV_S5') || type.includes('RSV5')) return 'S5';
+                if (type.includes('RSV')) return 'S1'; // default jika hanya RSV
+            }
+            
+            // Check dari ambulanceType
+            if (vehicleData.ambulanceType) {
+                const type = vehicleData.ambulanceType.toUpperCase();
+                if (type.includes('S1')) return 'S1';
+                if (type.includes('S4')) return 'S4';
+                if (type.includes('S5')) return 'S5';
+            }
+            
+            // Check dari manufacturer
+            if (vehicleData.manufacturer) {
+                const type = vehicleData.manufacturer.toUpperCase();
+                if (type.includes('S1')) return 'S1';
+                if (type.includes('S4')) return 'S4';
+                if (type.includes('S5')) return 'S5';
+            }
+            
+            return 'S1'; // default
+        }
+
+        async function generateShiftPDFContent(doc, dateStr, timeSlot, inspectionData, pageNum) {
+            const vehicleNumber = currentVehicleData.vehicleNumber || currentVehicleData.ambulanceNumber || '';
+            const ambulanceType = VEHICLE_AMBULANCE_TYPES[vehicleNumber] || 
+                                 currentVehicleData.ambulanceType || 
+                                 currentVehicleData.manufacturer || '';
+            const date = new Date(dateStr);
+            
+            const isFireTruck = currentVehicleType === 'Fire Truck' || 
+                               (currentVehicleData && currentVehicleData.vehicleType === 'Fire Truck');
+            
+            const isRSV = currentVehicleType === 'RSV' || 
+                         currentVehicleType === 'Rapid Support Vehicle' ||
+                         (currentVehicleData && currentVehicleData.vehicleType === 'Rapid Support Vehicle');
+            
+            const isAmbulance = currentVehicleType === 'Ambulance' || 
+                               (currentVehicleData && currentVehicleData.vehicleType === 'Ambulance') ||
+                               currentVehicleData.ambulanceType ||
+                               currentVehicleData.ambulanceNumber;
+            
+            const isMPRV = currentVehicleType === 'MPRV';
+            const isAB4 = ambulanceType === 'AB4';
+            const isAB1 = ambulanceType === 'AB1';
+            
+            // Dapatkan RSV Type jika vehicle adalah RSV
+            const rsvType = isRSV ? getRSVTypeFromData(currentVehicleData) : '';
+            
+            const pageWidth = doc.internal.pageSize.width;
+            const marginLeft = 10;
+            const marginRight = 10;
+            
+            // HEADER SECTION
+            doc.setFontSize(14);
+            doc.setFont("helvetica", "bold");
+            doc.text("CENTRAL EMERGENCY & FIRE SERVICES", pageWidth/2, 15, { align: "center" });
+            
+            let yPos = 25;
+            
+            // ========== VEHICLE INFORMATION SECTION ==========
+doc.setFontSize(11);
+
+// 1. VEHICLE TYPE (LEFT) - FIXED khusus untuk RSV
+doc.setFont("helvetica", "bold");
+doc.text("VEHICLE TYPE:", marginLeft, yPos);
+doc.setFont("helvetica", "normal");
+
+// Tentukan Vehicle Type berdasarkan data - PERBAIKAN KHUSUS UNTUK RSV
+let vehicleTypeDisplay = '';
+
+// LOGIC PERBAIKAN: Jika vehicle adalah RSV, gunakan format "RSV S1"
+if (isRSV) {
+    // Dapatkan RSV Type (S1, S4, atau S5)
+    const rsvType = getRSVTypeFromData(currentVehicleData);
+    vehicleTypeDisplay = `RSV ${rsvType}`;
+} 
+// Untuk vehicle lain, gunakan logic asal (JANGAN DIUBAH)
+else if (currentVehicleData) {
+    if (currentVehicleData.fireTruckType) {
+        vehicleTypeDisplay = currentVehicleData.fireTruckType.toUpperCase();
+    } else if (currentVehicleData.vehicleType) {
+        const vehicleType = currentVehicleData.vehicleType.toUpperCase();
+        
+        if (vehicleType.includes('FT1')) {
+            vehicleTypeDisplay = 'FT1';
+        } else if (vehicleType.includes('FT2')) {
+            vehicleTypeDisplay = 'FT2';
+        } else if (vehicleType.includes('AMBULANCE')) {
+            if (vehicleNumber.includes('AB1') || ambulanceType === 'AB1') {
+                vehicleTypeDisplay = 'AB1';
+            } else if (vehicleNumber.includes('AB4') || ambulanceType === 'AB4') {
+                vehicleTypeDisplay = 'AB4';
+            } else {
+                vehicleTypeDisplay = 'AMBULANCE';
+            }
+        } else {
+            // Untuk vehicle lain, gunakan asal
+            vehicleTypeDisplay = vehicleType;
+        }
+    } else {
+        vehicleTypeDisplay = isAmbulance ? 'AMBULANCE' : 
+                           isFireTruck ? 'FIRE TRUCK' : 
+                           isMPRV ? 'MPRV' : 
+                           currentVehicleType || 'N/A';
+    }
+} else {
+    vehicleTypeDisplay = isAmbulance ? 'AMBULANCE' : 
+                       isFireTruck ? 'FIRE TRUCK' : 
+                       isMPRV ? 'MPRV' : 
+                       currentVehicleType || 'N/A';
+}
+
+// Perbaiki jika ada typo "VEHICLATE" (untuk semua vehicle types)
+vehicleTypeDisplay = vehicleTypeDisplay.replace('VEHICLATE', 'VEHICLE');
+
+// Display vehicle type
+doc.text(vehicleTypeDisplay, marginLeft + 35, yPos);
+            
+            // 2. DATE (CENTER)
+            const day = date.getDate();
+            const monthYear = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }).toUpperCase();
+            const fullDate = `${day} ${monthYear}`;
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("DATE:", pageWidth/2 - 15, yPos);
+            doc.setFont("helvetica", "normal");
+            doc.text(fullDate, pageWidth/2 + 10, yPos);
+            
+            // 3. VEHICLE NUMBER (RIGHT)
+            doc.setFont("helvetica", "bold");
+            const vehicleNumberText = "VEHICLE NUMBER:";
+            const vehicleNumberTextWidth = doc.getTextWidth(vehicleNumberText);
+            
+            const vehicleNumberStartX = pageWidth - marginRight - 60;
+            if (vehicleNumberStartX > (pageWidth/2 + 50)) {
+                doc.text(vehicleNumberText, vehicleNumberStartX, yPos);
+                doc.setFont("helvetica", "normal");
+                
+                let displayVehicleNumber = vehicleNumber || 'N/A';
+                const justNumbers = displayVehicleNumber.replace(/\D/g, '');
+                if (justNumbers && justNumbers.length > 0 && justNumbers.length <= 4) {
+                    displayVehicleNumber = justNumbers;
+                }
+                
+                doc.text(displayVehicleNumber, pageWidth - marginRight, yPos, { align: "right" });
+            } else {
+                yPos += 7;
+                doc.setFont("helvetica", "bold");
+                doc.text("VEHICLE NUMBER:", marginLeft, yPos);
+                doc.setFont("helvetica", "normal");
+                doc.text(vehicleNumber, marginLeft + 45, yPos);
+            }
+            
+            yPos += 10;
+            
+            // ========== SHIFT INFORMATION SECTION ==========
+            // Baris 2: TIME (0800-2000), NAME (Adha), SHIFT (A)
+            doc.setFont("helvetica", "bold");
+            doc.text("TIME:", marginLeft, yPos);
+            doc.setFont("helvetica", "normal");
+            doc.text("0800 - 2000", marginLeft + 18, yPos);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("NAME:", marginLeft + 55, yPos);
+            doc.setFont("helvetica", "normal");
+            
+            // Load data untuk shift 0800
+            let inspection0800Data = inspectionData;
+            if (timeSlot === '2000') {
+                try {
+                    inspection0800Data = await loadInspection0800Data(dateStr);
+                } catch (error) {
+                    console.log('Using current data for 0800 shift');
+                }
+            }
+            
+            const name0800 = inspection0800Data.inspectBy || "Adha";
+            doc.text(name0800, marginLeft + 75, yPos);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("SHIFT:", marginLeft + 105, yPos);
+            doc.setFont("helvetica", "normal");
+            doc.text(inspection0800Data.shift || "A", marginLeft + 125, yPos);
+            
+            yPos += 7;
+            
+            // Baris 3: TIME (2000-0800), NAME (blank), SHIFT (blank)
+            doc.setFont("helvetica", "bold");
+            doc.text("TIME:", marginLeft, yPos);
+            doc.setFont("helvetica", "normal");
+            doc.text("2000 - 0800", marginLeft + 18, yPos);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("NAME:", marginLeft + 55, yPos);
+            doc.setFont("helvetica", "normal");
+            
+            // Load data untuk shift 2000
+            let inspection2000Data = inspectionData;
+            if (timeSlot === '0800') {
+                try {
+                    inspection2000Data = await loadInspection2000Data(dateStr);
+                } catch (error) {
+                    console.log('Using current data for 2000 shift');
+                }
+            }
+            
+            const name2000 = inspection2000Data.inspectBy || "_________";
+            doc.text(name2000, marginLeft + 75, yPos);
+            
+            doc.setFont("helvetica", "bold");
+            doc.text("SHIFT:", marginLeft + 105, yPos);
+            doc.setFont("helvetica", "normal");
+            doc.text(inspection2000Data.shift || "_________", marginLeft + 125, yPos);
+            
+            yPos += 15;
+            
+            // ========== VEHICLE INSPECTION TABLE ==========
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            
+            // Column headers
+            doc.text("NO.", marginLeft, yPos);
+            doc.text("INSPECTION ITEM", marginLeft + 15, yPos);
+            doc.text("0800-2000", marginLeft + 85, yPos, { align: "center" });
+            doc.text("2000-0800", marginLeft + 110, yPos, { align: "center" });
+            doc.text("REMARKS", marginLeft + 135, yPos);
+            
+            // Draw header line
+            yPos += 3;
+            doc.setLineWidth(0.5);
+            doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+            
+            yPos += 5;
+            
+            // Get inspection data untuk kedua-dua shift
+            const vehicleData0800 = inspection0800Data.vehicleInspectionData || [];
+            const vehicleData2000 = inspection2000Data.vehicleInspectionData || [];
+            
+            // Vehicle Inspection Items
+            const vehicleItems = isFireTruck ? FIRE_TRUCK_VEHICLE_INSPECTION_ITEMS : 
+                            (isAmbulance || isMPRV || isRSV) ? VEHICLE_INSPECTION_ITEMS : [];
+            
+            vehicleItems.forEach((item, index) => {
+                // Number
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(10);
+                doc.text(`${index + 1}`, marginLeft, yPos);
+                
+                // Item name
+                const itemName = item.name.length > 25 ? item.name.substring(0, 25) + "..." : item.name;
+                doc.text(itemName, marginLeft + 10, yPos);
+                
+                // 0800-2000 value
+                const data0800 = vehicleData0800[index] || {};
+                let value0800 = "BROKEN";
+                
+                if (data0800) {
+                    if (item.name.includes("LEVEL") || item.name.includes("MILEAGE") || item.name.includes("ODOMETER")) {
+                        if (item.name === "FUEL LEVEL") {
+                            value0800 = data0800.value ? `${data0800.value}%` : "BROKEN";
+                        } else {
+                            value0800 = data0800.value ? data0800.value : "BROKEN";
+                        }
+                    } else {
+                        value0800 = data0800.checked ? "OK" : "BROKEN";
+                    }
+                }
+                doc.text(value0800, marginLeft + 90, yPos, { align: "center" });
+                
+                // 2000-0800 value
+                const data2000 = vehicleData2000[index] || {};
+                let value2000 = "BROKEN";
+                
+                if (data2000) {
+                    if (item.name.includes("LEVEL") || item.name.includes("MILEAGE") || item.name.includes("ODOMETER")) {
+                        if (item.name === "FUEL LEVEL") {
+                            value2000 = data2000.value ? `${data2000.value}%` : "BROKEN";
+                        } else {
+                            value2000 = data2000.value ? data2000.value : "BROKEN";
+                        }
+                    } else {
+                        value2000 = data2000.checked ? "OK" : "BROKEN";
+                    }
+                }
+                doc.text(value2000, marginLeft + 115, yPos, { align: "center" });
+                
+                // REMARKS
+                const remarksData = timeSlot === '0800' ? data0800 : data2000;
+                const remarks = remarksData?.remarks || '';
+                const maxRemarksLength = 15;
+                const displayRemarks = remarks.length > maxRemarksLength ? remarks.substring(0, maxRemarksLength) + "..." : remarks;
+                doc.text(displayRemarks, marginLeft + 135, yPos);
+                
+                yPos += 5;
+                
+                // Page break handling
+                if (yPos > 270 && index < vehicleItems.length - 1) {
+                    doc.addPage();
+                    yPos = 20;
+                    doc.setFontSize(11);
+                    doc.setFont("helvetica", "bold");
+                    doc.text("NO.", marginLeft, yPos);
+                    doc.text("INSPECTION ITEM", marginLeft + 15, yPos);
+                    doc.text("0800-2000", marginLeft + 85, yPos, { align: "center" });
+                    doc.text("2000-0800", marginLeft + 110, yPos, { align: "center" });
+                    doc.text("REMARKS", marginLeft + 135, yPos);
+                    yPos += 8;
+                }
+            });
+
+            // ========== EQUIPMENT INSPECTION (FIRE TRUCK) ==========
+            if (isFireTruck) {
+                const equipmentData0800 = inspection0800Data.equipmentInspectionData || [];
+                const equipmentData2000 = inspection2000Data.equipmentInspectionData || [];
+                const equipmentItems = FIRE_TRUCK_EQUIPMENT_INSPECTION_ITEMS;
+                
+                if (equipmentItems.length > 0) {
+                    // Page break handling
+                    if (yPos > 250) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    yPos += 10;
+                    doc.setFontSize(11);
+                    doc.setFont("helvetica", "bold");
+                    doc.text("EQUIPMENT INSPECTION (FIRE TRUCK)", marginLeft, yPos);
+                    
+                    yPos += 3;
+                    doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+                    yPos += 5;
+                    
+                    // Table header
+                    doc.setFont("helvetica", "bold");
+                    doc.text("NO.", marginLeft, yPos);
+                    doc.text("EQUIPMENT ITEM", marginLeft + 15, yPos);
+                    doc.text("QTY", marginLeft + 85, yPos, { align: "center" });
+                    doc.text("0800-2000", marginLeft + 100, yPos, { align: "center" });
+                    doc.text("2000-0800", marginLeft + 125, yPos, { align: "center" });
+                    doc.text("REMARKS", marginLeft + 150, yPos);
+                    
+                    yPos += 3;
+                    doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+                    yPos += 5;
+                    
+                    // Table content
+                    equipmentItems.forEach((item, index) => {
+                        if (yPos > 270 && index < equipmentItems.length - 1) {
+                            doc.addPage();
+                            yPos = 20;
+                            // Redraw header
+                            doc.setFont("helvetica", "bold");
+                            doc.text("NO.", marginLeft, yPos);
+                            doc.text("EQUIPMENT ITEM", marginLeft + 15, yPos);
+                            doc.text("QTY", marginLeft + 85, yPos, { align: "center" });
+                            doc.text("0800-2000", marginLeft + 100, yPos, { align: "center" });
+                            doc.text("2000-0800", marginLeft + 125, yPos, { align: "center" });
+                            doc.text("REMARKS", marginLeft + 150, yPos);
+                            yPos += 8;
+                        }
+                        
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(10);
+                        doc.text(`${index + 1}`, marginLeft, yPos);
+                        
+                        const itemName = item.name.length > 25 ? item.name.substring(0, 25) + "..." : item.name;
+                        doc.text(itemName, marginLeft + 10, yPos);
+                        
+                        doc.text(item.qty, marginLeft + 90, yPos, { align: "center" });
+                        
+                        // 0800-2000 status
+                        const data0800 = equipmentData0800[index] || {};
+                        const status0800 = data0800.checked ? "OK" : "BROKEN";
+                        doc.text(status0800, marginLeft + 105, yPos, { align: "center" });
+                        
+                        // 2000-0800 status
+                        const data2000 = equipmentData2000[index] || {};
+                        const status2000 = data2000.checked ? "OK" : "BROKEN";
+                        doc.text(status2000, marginLeft + 130, yPos, { align: "center" });
+                        
+                        // REMARKS
+                        const remarksData = timeSlot === '0800' ? data0800 : data2000;
+                        const remarks = remarksData?.remarks || "";
+                        const maxRemarksLength = 15;
+                        const displayRemarks = remarks.length > maxRemarksLength ? 
+                            remarks.substring(0, maxRemarksLength) + "..." : remarks;
+                        doc.text(displayRemarks, marginLeft + 150, yPos);
+                        
+                        yPos += 5;
+                    });
+                    
+                    yPos += 10;
+                }
+            }
+
+            // ========== TAMBAH INI: EQUIPMENT INSPECTION (RSV) ==========
+            if (isRSV) {
+                const equipmentData0800 = inspection0800Data.equipmentInspectionData || {};
+                const equipmentData2000 = inspection2000Data.equipmentInspectionData || {};
+                
+                // Page break handling
+                if (yPos > 250) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                yPos += 10;
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "bold");
+                doc.text("EQUIPMENT INSPECTION (RSV)", marginLeft, yPos);
+                
+                yPos += 3;
+                doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+                yPos += 5;
+                
+                // Equipment Categories for RSV
+                let categoryCounter = 1;
+                Object.keys(RSV_CATEGORY_EQUIPMENT).forEach(category => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                    }
+                    
+                    // Category header
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(10);
+                    doc.text(`${categoryCounter}. ${category}`, marginLeft, yPos);
+                    yPos += 5;
+                    
+                    // Table header for category
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(9);
+                    doc.text("NO.", marginLeft, yPos);
+                    doc.text("ITEM", marginLeft + 10, yPos);
+                    doc.text("QTY", marginLeft + 80, yPos, { align: "center" });
+                    doc.text("0800-2000", marginLeft + 95, yPos, { align: "center" });
+                    doc.text("2000-0800", marginLeft + 120, yPos, { align: "center" });
+                    doc.text("REMARKS", marginLeft + 145, yPos);
+                    
+                    yPos += 3;
+                    doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+                    yPos += 5;
+                    
+                    // Get category data
+                    const categoryItems = RSV_CATEGORY_EQUIPMENT[category];
+                    const categoryData0800 = equipmentData0800[category] || {};
+                    const categoryData2000 = equipmentData2000[category] || {};
+                    const itemsData0800 = categoryData0800.items || [];
+                    const itemsData2000 = categoryData2000.items || [];
+                    
+                    // Table content for category
+                    categoryItems.forEach((item, index) => {
+                        if (yPos > 270) {
+                            doc.addPage();
+                            yPos = 20;
+                            // Redraw header
+                            doc.setFont("helvetica", "bold");
+                            doc.setFontSize(9);
+                            doc.text("NO.", marginLeft, yPos);
+                            doc.text("ITEM", marginLeft + 10, yPos);
+                            doc.text("QTY", marginLeft + 80, yPos, { align: "center" });
+                            doc.text("0800-2000", marginLeft + 95, yPos, { align: "center" });
+                            doc.text("2000-0800", marginLeft + 120, yPos, { align: "center" });
+                            doc.text("REMARKS", marginLeft + 145, yPos);
+                            yPos += 8;
+                        }
+                        
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(9);
+                        doc.text(`${index + 1}`, marginLeft, yPos);
+                        
+                        // Item name (truncate if too long)
+                        const itemName = item.name.length > 30 ? item.name.substring(0, 30) + "..." : item.name;
+                        doc.text(itemName, marginLeft + 10, yPos);
+                        
+                        doc.text(item.qty, marginLeft + 85, yPos, { align: "center" });
+                        
+                        // 0800-2000 status
+                        let storedItem0800 = null;
+                        if (itemsData0800 && itemsData0800.length > 0) {
+                            storedItem0800 = itemsData0800.find(i => 
+                                i && i.id && i.id === item.id
+                            );
+                        }
+                        const status0800 = storedItem0800 ? (storedItem0800.inspected ? "OK" : "BROKEN") : "BROKEN";
+                        doc.text(status0800, marginLeft + 100, yPos, { align: "center" });
+                        
+                        // 2000-0800 status
+                        let storedItem2000 = null;
+                        if (itemsData2000 && itemsData2000.length > 0) {
+                            storedItem2000 = itemsData2000.find(i => 
+                                i && i.id && i.id === item.id
+                            );
+                        }
+                        const status2000 = storedItem2000 ? (storedItem2000.inspected ? "OK" : "BROKEN") : "BROKEN";
+                        doc.text(status2000, marginLeft + 125, yPos, { align: "center" });
+                        
+                        // REMARKS
+                        const remarksData = timeSlot === '0800' ? storedItem0800 : storedItem2000;
+                        const remarks = remarksData?.remarks || "";
+                        const maxRemarksLength = 12;
+                        const displayRemarks = remarks.length > maxRemarksLength ? 
+                            remarks.substring(0, maxRemarksLength) + "..." : remarks;
+                        doc.text(displayRemarks, marginLeft + 145, yPos);
+                        
+                        yPos += 5;
+                    });
+                    
+                    yPos += 5; // Space between categories
+                    categoryCounter++;
+                });
+                
+                yPos += 5;
+            }
+
+            // ========== MEDICAL INSPECTION SECTION (UNTUK AMBULANCE) ==========
+            if (isAmbulance) {
+                yPos += 10;
+                
+                if (yPos > 270) {
+                    doc.addPage();
+                    yPos = 20;
+                }
+                
+                doc.setFontSize(11);
+                doc.setFont("helvetica", "bold");
+                doc.text(`MEDICAL RESPONSE INSPECTION`, marginLeft, yPos);
+                
+                // Draw header line
+                yPos += 3;
+                doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+                yPos += 5;
+                
+                // Table header untuk medical
+                doc.setFont("helvetica", "bold");
+                doc.text("NO.", marginLeft, yPos);
+                doc.text("ITEM", marginLeft + 15, yPos);
+                doc.text("QTY", marginLeft + 85, yPos, { align: "center" });
+                doc.text("0800-2000", marginLeft + 100, yPos, { align: "center" });
+                doc.text("2000-0800", marginLeft + 125, yPos, { align: "center" });
+                doc.text("REMARKS", marginLeft + 150, yPos);
+                
+                yPos += 3;
+                doc.line(marginLeft, yPos, pageWidth - marginRight, yPos);
+                yPos += 5;
+                
+                const medicalItems = isAB4 ? MEDICAL_INSPECTION_ITEMS_AB4 : 
+                                isAB1 ? MEDICAL_INSPECTION_ITEMS_AB1 : [];
+                const medicalData0800 = inspection0800Data.medicalInspectionData || [];
+                const medicalData2000 = inspection2000Data.medicalInspectionData || [];
+                
+                medicalItems.forEach((item, index) => {
+                    if (yPos > 270) {
+                        doc.addPage();
+                        yPos = 20;
+                        doc.setFontSize(11);
+                        doc.setFont("helvetica", "bold");
+                        doc.text("NO.", marginLeft, yPos);
+                        doc.text("ITEM", marginLeft + 15, yPos);
+                        doc.text("QTY", marginLeft + 85, yPos, { align: "center" });
+                        doc.text("0800-2000", marginLeft + 100, yPos, { align: "center" });
+                        doc.text("2000-0800", marginLeft + 125, yPos, { align: "center" });
+                        doc.text("REMARKS", marginLeft + 150, yPos);
+                        yPos += 8;
+                    }
+                    
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(10);
+                    doc.text(`${index + 1}`, marginLeft, yPos);
+                    
+                    const itemName = item.name.length > 25 ? item.name.substring(0, 25) + "..." : item.name;
+                    doc.text(itemName, marginLeft + 10, yPos);
+                    
+                    doc.text(item.qty, marginLeft + 90, yPos, { align: "center" });
+                    
+                    // 0800-2000 value
+                    const data0800 = medicalData0800[index] || {};
+                    let value0800 = "BROKEN";
+                    
+                    if (item.name.includes("MEDICAL OXYGEN")) {
+                        value0800 = data0800.value ? `${data0800.value}%` : "BROKEN";
+                    } else {
+                        value0800 = data0800.checked ? "OK" : "BROKEN";
+                    }
+                    doc.text(value0800, marginLeft + 105, yPos, { align: "center" });
+                    
+                    // 2000-0800 value
+                    const data2000 = medicalData2000[index] || {};
+                    let value2000 = "BROKEN";
+                    
+                    if (item.name.includes("MEDICAL OXYGEN")) {
+                        value2000 = data2000.value ? `${data2000.value}%` : "BROKEN";
+                    } else {
+                        value2000 = data2000.checked ? "OK" : "BROKEN";
+                    }
+                    doc.text(value2000, marginLeft + 130, yPos, { align: "center" });
+                    
+                    // REMARKS
+                    const remarksData = timeSlot === '0800' ? data0800 : data2000;
+                    const remarks = remarksData?.remarks || '';
+                    const maxRemarksLength = 15;
+                    const displayRemarks = remarks.length > maxRemarksLength ? remarks.substring(0, maxRemarksLength) + "..." : remarks;
+                    doc.text(displayRemarks, marginLeft + 150, yPos);
+                    
+                    yPos += 5;
+                });
+            }
+            
+            // ========== FOOTER SIGNATURE SECTION ==========
+            yPos += 10;
+            
+            if (yPos > 250) {
+                doc.addPage();
+                yPos = 20;
+            }
+            
+            // Create signature table
+            const signatureData = [];
+            
+            // Header row
+            signatureData.push([
+                { content: "", styles: { fontStyle: 'bold', fillColor: [220, 220, 220] } },
+                { content: "INSPECT BY", styles: { fontStyle: 'bold', fillColor: [220, 220, 220], halign: 'center' } },
+                { content: "", styles: { fontStyle: 'bold', fillColor: [220, 220, 220] } },
+                { content: "SWC/WC", styles: { fontStyle: 'bold', fillColor: [220, 220, 220], halign: 'center' } },
+                { content: "", styles: { fontStyle: 'bold', fillColor: [220, 220, 220] } },
+                { content: "MEDIC", styles: { fontStyle: 'bold', fillColor: [220, 220, 220], halign: 'center' } },
+                { content: "", styles: { fontStyle: 'bold', fillColor: [220, 220, 220] } }
+            ]);
+            
+            // Sub-header row
+            signatureData.push([
+                { content: "", styles: { fontStyle: 'bold' } },
+                { content: "0800-2000", styles: { fontStyle: 'bold', halign: 'center' } },
+                { content: "2000-0800", styles: { fontStyle: 'bold', halign: 'center' } },
+                { content: "0800-2000", styles: { fontStyle: 'bold', halign: 'center' } },
+                { content: "2000-0800", styles: { fontStyle: 'bold', halign: 'center' } },
+                { content: "0800-2000", styles: { fontStyle: 'bold', halign: 'center' } },
+                { content: "2000-0800", styles: { fontStyle: 'bold', halign: 'center' } }
+            ]);
+            
+            // NAME row
+            signatureData.push([
+                { content: "NAME", styles: { fontStyle: 'bold' } },
+                { content: inspection0800Data.inspectBy || "-", styles: { halign: 'center' } },
+                { content: inspection2000Data.inspectBy || "-", styles: { halign: 'center' } },
+                { content: inspection0800Data.swcwc || "-", styles: { halign: 'center' } },
+                { content: inspection2000Data.swcwc || "-", styles: { halign: 'center' } },
+                { content: inspection0800Data.medic || "-", styles: { halign: 'center' } },
+                { content: inspection2000Data.medic || "-", styles: { halign: 'center' } }
+            ]);
+            
+            // SIGNATURE row - FIXED: Cell height yang sesuai
+            signatureData.push([
+                { content: "SIGNATURE", styles: { fontStyle: 'bold' } },
+                { content: "", styles: { minCellHeight: 20, valign: 'middle' } },
+                { content: "", styles: { minCellHeight: 20, valign: 'middle' } },
+                { content: "", styles: { minCellHeight: 20, valign: 'middle' } },
+                { content: "", styles: { minCellHeight: 20, valign: 'middle' } },
+                { content: "", styles: { minCellHeight: 20, valign: 'middle' } },
+                { content: "", styles: { minCellHeight: 20, valign: 'middle' } }
+            ]);
+            
+            // Create table dengan settings yang betul
+            doc.autoTable({
+                startY: yPos,
+                head: [],
+                body: signatureData,
+                theme: 'grid',
+                tableWidth: pageWidth - marginLeft - marginRight,
+                margin: { left: marginLeft },
+                styles: { 
+                    fontSize: 9, // Kurangkan font size
+                    cellPadding: 2, // Kurangkan padding
+                    lineWidth: 0.1, // Line lebih halus
+                    lineColor: [0, 0, 0],
+                    minCellHeight: 10
+                },
+                columnStyles: {
+                    0: { cellWidth: 22, fontStyle: 'bold', halign: 'left' },
+                    1: { cellWidth: 20, halign: 'center', valign: 'middle' },
+                    2: { cellWidth: 20, halign: 'center', valign: 'middle' },
+                    3: { cellWidth: 20, halign: 'center', valign: 'middle' },
+                    4: { cellWidth: 20, halign: 'center', valign: 'middle' },
+                    5: { cellWidth: 20, halign: 'center', valign: 'middle' },
+                    6: { cellWidth: 20, halign: 'center', valign: 'middle' }
+                },
+                didDrawPage: function(data) {
+                    doc.setDrawColor(0, 0, 0);
+                    doc.setLineWidth(0.5);
+                }
+            });
+            
+            return yPos;
+        }
+
+        // ========== FUNGSI UNTUK AMBIL DATA SHIFT 2000 ==========
+        async function loadInspection2000Data(dateStr) {
+            try {
+                const dailyInspectionKey = `daily_${dateStr}`;
+                const docRef = await db.collection('vehicles').doc(currentVehicleId).get();
+                
+                if (docRef.exists) {
+                    const vehicleData = docRef.data();
+                    const dailyData = vehicleData[dailyInspectionKey];
+                    
+                    if (dailyData && dailyData.inspection2000) {
+                        return dailyData.inspection2000;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading 2000 shift data:', error);
+            }
+            
+            // Return data kosong jika tidak ada
+            return {
+                inspectBy: '-',
+                swcwc: '-',
+                shift: '_________',
+                vehicleInspectionData: [],
+                medicalInspectionData: [],
+                equipmentInspectionData: []
+            };
+        }
+
+        // ========== FUNGSI UNTUK AMBIL DATA SHIFT 0800 ==========
+        async function loadInspection0800Data(dateStr) {
+            try {
+                const dailyInspectionKey = `daily_${dateStr}`;
+                const docRef = await db.collection('vehicles').doc(currentVehicleId).get();
+                
+                if (docRef.exists) {
+                    const vehicleData = docRef.data();
+                    const dailyData = vehicleData[dailyInspectionKey];
+                    
+                    if (dailyData && dailyData.inspection0800) {
+                        return dailyData.inspection0800;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading 0800 shift data:', error);
+            }
+            
+            // Return data kosong jika tidak ada
+            return {
+                inspectBy: '-',
+                swcwc: '-',
+                shift: 'A',
+                vehicleInspectionData: [],
+                medicalInspectionData: [],
+                equipmentInspectionData: []
+            };
+        }
+
+        function getStatusClass(status) {
+            const statusMap = {
+                'Active': 'status-active',
+                'Inactive': 'status-inactive',
+                'Maintenance': 'status-maintenance',
+                'Available': 'status-active',
+                'In Use': 'status-inactive',
+                'Out of Service': 'status-inactive'
+            };
+            return statusMap[status] || 'status-inactive';
+        }
+
+        function formatDate(date) {
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return date.toLocaleDateString('en-GB', options);
+        }
+
+        function formatTimeDisplay(timestamp) {
+            if (!timestamp) return 'N/A';
+            
+            try {
+                const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+                return date.toLocaleTimeString('en-US', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            } catch (e) {
+                return 'N/A';
+            }
+        }
+
+        function getDayName(date) {
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            return days[date.getDay()];
+        }
+
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        function closeReportModal() {
+            document.getElementById('inspectionReportModal').style.display = 'none';
+            document.getElementById('reportModalBody').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,2086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rescue Equipment</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <!-- jsPDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        /* ========== EXACT STYLES (unchanged) ========== */
+        :root {
+            --primary-color: #c9302c;
+            --secondary-color: #6a7c92;
+            --light-bg: #f8f9fa;
+            --dark-bg: #1a202c;
+            --dark-text: #2d3748;
+            --light-text: #718096;
+            --border-color: #e2e8f0;
+        }
+
+        [data-theme="dark"] {
+            --light-bg: #1a202c;
+            --dark-text: #e2e8f0;
+            --light-text: #a0aec0;
+            --border-color: #2d3748;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .sidebar {
+            background-color: #2d3748;
+        }
+        
+        .logo {
+            padding: 0 20px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+        
+        .logo h1 {
+            color: var(--primary-color);
+            font-size: 24px;
+        }
+        
+        .user-profile-sidebar {
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), #c9302c);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .sidebar-user-info h3 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: var(--dark-text);
+        }
+        
+        .sidebar-user-info p {
+            font-size: 12px;
+            color: var(--light-text);
+        }
+        
+        .nav-menu {
+            list-style: none;
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .nav-item.active {
+            background-color: rgba(74, 108, 247, 0.1);
+            border-left: 4px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .nav-item:hover:not(.active) {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] .nav-item:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .nav-item i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            margin-left: 250px;
+            overflow-y: auto;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .main-content {
+            background-color: #1a202c;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .date {
+            color: var(--light-text);
+            font-size: 14px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .welcome-section {
+            margin-bottom: 30px;
+        }
+        
+        .welcome-section h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-section p {
+            color: var(--light-text);
+        }
+
+        /* STATION CARDS STYLES */
+        .station-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .station-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            cursor: default;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        [data-theme="dark"] .station-card {
+            background: #2d3748;
+        }
+
+        .station-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            border-color: var(--primary-color);
+        }
+
+        .station-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .station-card-header h3 {
+            color: var(--dark-text);
+            margin: 0;
+            font-size: 20px;
+        }
+
+        /* Scrollable Categories Container */
+        .categories-container {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            padding-right: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--light-bg);
+        }
+
+        [data-theme="dark"] .categories-container {
+            background: #1a202c;
+        }
+
+        /* Category Item Styles */
+        .category-item {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+            margin: 8px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            position: relative;
+            border: 1px solid var(--border-color);
+        }
+
+        [data-theme="dark"] .category-item {
+            background: #2d3748;
+        }
+
+        .category-item:hover {
+            background-color: rgba(201, 48, 44, 0.1) !important;
+            border-left-color: var(--primary-color);
+            transform: translateX(5px);
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+
+        .category-qr-btn {
+            background: #38a169;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            min-width: 50px;
+            justify-content: center;
+        }
+
+        .category-qr-btn:hover {
+            background: #2f855a;
+            transform: scale(1.05);
+        }
+
+        .category-qr-btn.small {
+            padding: 4px 8px;
+            font-size: 11px;
+            min-width: 40px;
+        }
+
+        .category-info {
+            font-size: 11px;
+            color: var(--light-text);
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+
+        .category-count {
+            display: inline-block;
+            background: var(--primary-color);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 10px;
+            margin-right: 6px;
+        }
+
+        /* MODAL STYLES */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        [data-theme="dark"] .modal-content {
+            background: #2d3748;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 20px 30px;
+            border-bottom: 2px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--dark-text);
+            font-size: 22px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--light-text);
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--primary-color);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        /* MODAL TABLE STYLES */
+        .modal-table-container {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        [data-theme="dark"] .modal-table-container {
+            background: #1a202c;
+        }
+
+        .modal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .modal-table th, .modal-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .modal-table th {
+            background-color: rgba(74, 108, 247, 0.05);
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+
+        [data-theme="dark"] .modal-table th {
+            background-color: rgba(74, 108, 247, 0.1);
+        }
+
+        .modal-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        [data-theme="dark"] .modal-table tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        /* ADMIN FORM STYLES */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        [data-theme="dark"] .form-container {
+            background: #2d3748;
+        }
+
+        .form-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .form-header h3 {
+            color: var(--dark-text);
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .form-column {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            background-color: var(--light-bg);
+            color: var(--dark-text);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] input, 
+        [data-theme="dark"] select, 
+        [data-theme="dark"] textarea {
+            background-color: #1a202c;
+            border-color: #4a5568;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.1);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3a5bf0;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6c80;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c53030;
+        }
+
+        .btn-success {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+        }
+
+        /* CARDS CONTAINER */
+        .cards-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        [data-theme="dark"] .cards-container {
+            background: #2d3748;
+        }
+
+        .cards-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cards-header h3 {
+            color: var(--dark-text);
+            margin: 0;
+        }
+
+        /* SEARCH AND REFRESH STYLES */
+        .cards-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-box input {
+            padding-left: 40px;
+            width: 250px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--light-text);
+        }
+
+        .refresh-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .refresh-btn:hover {
+            background: #c9302c;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--light-text);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: var(--light-text);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-edit {
+            background: #4299e1;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #3182ce;
+        }
+
+        .btn-delete {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #c53030;
+        }
+
+        .btn-qr {
+            background: #38a169;
+            color: white;
+        }
+
+        .btn-qr:hover {
+            background: #2f855a;
+        }
+
+        /* Quantity Status Styles */
+        .quantity-low {
+            color: #e53e3e;
+            font-weight: bold;
+        }
+
+        .quantity-adequate {
+            color: #38a169;
+            font-weight: bold;
+        }
+
+        /* QR Popup Styles */
+        .qr-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+        }
+
+        .qr-popup-overlay.active {
+            display: flex;
+        }
+
+        .qr-popup {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        [data-theme="dark"] .qr-popup {
+            background: #2d3748;
+        }
+
+        .qr-popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .qr-popup-title {
+            margin: 0;
+            color: var(--dark-text);
+        }
+
+        .qr-popup-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--light-text);
+            transition: color 0.3s ease;
+        }
+
+        .qr-popup-close:hover {
+            color: var(--primary-color);
+        }
+
+        .qr-code-container {
+            text-align: center;
+            margin: 20px 0;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-popup-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Category QR Preview */
+        .qr-category-preview {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: var(--light-bg);
+            border-radius: 8px;
+            max-width: 300px;
+        }
+
+        .qr-category-preview h4 {
+            margin: 0 0 10px 0;
+            color: var(--dark-text);
+            font-size: 16px;
+        }
+
+        .qr-category-preview ul {
+            text-align: left;
+            margin: 0;
+            padding-left: 20px;
+            font-size: 12px;
+            color: var(--light-text);
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .qr-category-preview li {
+            margin-bottom: 5px;
+        }
+
+        /* QR Batch Selection */
+        .qr-batch-selection {
+            background: var(--light-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .batch-item {
+            padding: 10px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .batch-item:hover {
+            background: rgba(201, 48, 44, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .batch-item.active {
+            background: rgba(201, 48, 44, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        /* Equipment QR button in table */
+        .table-qr-btn {
+            background: #38a169;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            margin: 0 3px;
+        }
+
+        .table-qr-btn:hover {
+            background: #2f855a;
+        }
+
+        /* ERROR STYLES */
+        .error-message {
+            background: #fee;
+            border: 1px solid #fcc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .error-message i {
+            color: #e53e3e;
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .error-message h3 {
+            color: #e53e3e;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar .logo h1, 
+            .sidebar .nav-item span,
+            .sidebar-user-info {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+                padding: 15px;
+            }
+            
+            .user-profile-sidebar {
+                justify-content: center;
+                padding: 15px 10px;
+            }
+
+            .station-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .cards-container {
+                padding: 15px;
+            }
+
+            .cards-controls {
+                flex-direction: column;
+                gap: 10px;
+                align-items: flex-start;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                padding: 10px;
+            }
+
+            .modal-table th, .modal-table td {
+                padding: 8px 10px;
+                font-size: 14px;
+            }
+
+            .category-item {
+                padding: 8px !important;
+                margin-bottom: 8px !important;
+            }
+            
+            .pdf-btn {
+                padding: 8px 15px;
+                font-size: 13px;
+            }
+            
+            .category-qr-btn {
+                padding: 4px 8px;
+                font-size: 10px;
+            }
+            
+            .station-card {
+                height: auto;
+                min-height: 350px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="logo">
+                <h1>Admin Panel</h1>
+            </div>
+
+            <div class="user-profile-sidebar">
+                <div class="sidebar-avatar">A</div>
+                <div class="sidebar-user-info">
+                    <h3>Admin User</h3>
+                    <p>Administrator</p>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item" onclick="navigateTo('admin-dashboard.html')">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item active">
+                    <i class="fas fa-life-ring"></i>
+                    <span>Rescue Equipment</span>
+                </li>
+                <li class="nav-item" onclick="navigateTo('admin-contact.html')">
+                    <i class="fas fa-envelope"></i>
+                    <span>Contact</span>
+                </li>
+               <li class="nav-item" onclick="logout()" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+               <i class="fas fa-sign-out-alt"></i>
+               <span>Logout</span>
+               </li>
+            </ul>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="date" id="currentDate">Monday, 02 March 2020</div>
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <div>Admin</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="welcome-section">
+                <h1>Rescue Equipment Inventory</h1>
+                <p>Manage rescue equipment inventory by station</p>
+            </div>
+
+            <!-- ADD/EDIT FORM -->
+            <div class="form-container">
+                <div class="form-header">
+                    <h3 id="formTitle">Add New Rescue Equipment</h3>
+                </div>
+                <form id="rescueForm">
+                    <!-- Station Selection -->
+                    <div class="form-group">
+                        <label for="station">Station *</label>
+                        <select id="station" name="station" required onchange="onStationChange()">
+                            <option value="">Select Station</option>
+                            <option value="Main Station">Main Station</option>
+                            <option value="Station A">Station A</option>
+                            <option value="Station B">Station B</option>
+                        </select>
+                    </div>
+
+                    <!-- Category Selection -->
+                    <div class="form-group" id="categoryGroup" style="display: none;">
+                        <label for="category">Category *</label>
+                        <select id="category" name="category" required onchange="onCategoryChange()">
+                            <option value="">Select Category</option>
+                            <option value="Rope Bag">Rope Bag</option>
+                            <option value="Top Bag">Top Bag</option>
+                            <option value="Bottom Bag">Bottom Bag</option>
+                            <option value="Auxiliary">Auxiliary</option>
+                            <option value="PPE">PPE</option>
+                        </select>
+                    </div>
+
+                    <!-- Equipment Selection -->
+                    <div class="form-group" id="equipmentGroup" style="display: none;">
+                        <label for="equipment">Equipment *</label>
+                        <select id="equipment" name="equipment" required onchange="onEquipmentChange()">
+                            <option value="">Select Equipment</option>
+                            <!-- Options akan diisi secara dynamic -->
+                        </select>
+                    </div>
+
+                    <!-- Quantity Fields -->
+                    <div id="quantityFields" style="display: none;">
+                        <div class="form-row">
+                            <div class="form-column">
+                                <div class="form-group">
+                                    <label for="minimumQuantity">Minimum Quantity *</label>
+                                    <input type="number" id="minimumQuantity" name="minimumQuantity" min="0" required>
+                                </div>
+                            </div>
+                            <div class="form-column">
+                                <div class="form-group">
+                                    <label for="currentQuantity">Current Quantity *</label>
+                                    <input type="number" id="currentQuantity" name="currentQuantity" min="0" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Remarks Field -->
+                        <div class="form-group">
+                            <label for="remarks">Remarks</label>
+                            <textarea id="remarks" name="remarks" rows="3" placeholder="Additional notes or comments"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="submitBtn">
+                            <i class="fas fa-plus"></i> Add Equipment
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                            <i class="fas fa-times"></i> Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STATION CARDS CONTAINER -->
+            <div class="cards-container">
+                <div class="cards-header">
+                    <h3>Equipment Categories by Station</h3>
+                    <div class="cards-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchRescue" placeholder="Search station or category..." onkeyup="searchCards()">
+                        </div>
+                        <button class="refresh-btn" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                    </div>
+                </div>
+
+                <div class="loading" id="loadingMessage">
+                    <i class="fas fa-spinner fa-spin"></i> Loading inventory data...
+                </div>
+
+                <div class="no-data" id="noDataMessage" style="display: none;">
+                    <i class="fas fa-inbox"></i> No equipment inventory data available. Add some equipment to get started.
+                </div>
+
+                <!-- Station Cards will be populated here -->
+                <div class="station-cards" id="stationCardsContainer">
+                    <!-- Cards akan diisi secara dynamic -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CATEGORY INVENTORY MODAL -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalCategoryTitle">Category Inventory</h3>
+                <button class="close-modal" onclick="closeCategoryModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-table-container">
+                    <table class="modal-table" id="modalCategoryTable">
+                        <thead>
+                            <tr>
+                                <th>Equipment</th>
+                                <th>Min Qty</th>
+                                <th>Current Qty</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalCategoryBody">
+                            <!-- Table rows akan diisi secara dynamic -->
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 20px; text-align: center;" id="modalCategoryActions">
+                    <!-- Actions akan diisi secara dynamic -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Popup -->
+    <div class="qr-popup-overlay" id="qrPopup">
+        <div class="qr-popup">
+            <div class="qr-popup-header">
+                <h3 class="qr-popup-title" id="qrPopupTitle">QR Code</h3>
+                <button class="qr-popup-close" onclick="closeQRPopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="qr-code-container" id="qrCodeContainer">
+                <div id="qrCodePlaceholder" style="text-align: center; color: var(--light-text);">
+                    <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    <p>Generating QR Code...</p>
+                </div>
+                <div id="qrBatchSelection" class="qr-batch-selection" style="display: none;">
+                    <!-- Batch selection akan diisi secara dynamic -->
+                </div>
+                <div id="qrCodeWrapper" style="position: relative; display: none;">
+                    <div id="qrCodeCanvas" style="width: 280px; height: 280px;"></div>
+                    <div id="qrCategoryPreview" class="qr-category-preview" style="display: none;">
+                        <!-- Content akan diisi secara dynamic -->
+                    </div>
+                </div>
+            </div>
+            <div class="qr-popup-actions">
+                <button class="btn btn-primary" onclick="downloadQRCode()">
+                    <i class="fas fa-download"></i> Save As PNG
+                </button>
+                <button class="btn btn-secondary" onclick="closeQRPopup()">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase App -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <!-- Firebase Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <script>
+        // Navigation function
+        function navigateTo(page) {
+            window.location.href = page;
+        }
+
+        function updateCurrentDate() {
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('currentDate').textContent = now.toLocaleDateString('en-US', options);
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to log out?')) {
+                localStorage.removeItem('adminToken');
+                window.location.href = 'login.html';
+            }
+        }
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBf9xdF0qmVYaNWFUuEys-P5a1yuTpLdVY",
+            authDomain: "project123-82272.firebaseapp.com",
+            projectId: "project123-82272",
+            storageBucket: "project123-82272.firebasestorage.app",
+            messagingSenderId: "97561643123",
+            appId: "1:97561643123:web:92596bb20645124f68c206",
+            measurementId: "G-D5P85TT95P"
+        };
+
+        // Global variables
+        let app = null;
+        let db = null;
+        let editingId = null;
+        let currentQRCodeElement = null;
+        let currentQRIdentifier = '';
+        let isSubmitting = false; // Flag untuk elak hantaran berganda
+
+        let stationInventory = {
+            "Main Station": { equipmentCount: 0, items: [] },
+            "Station A": { equipmentCount: 0, items: [] },
+            "Station B": { equipmentCount: 0, items: [] }
+        };
+
+        // Equipment database
+        const equipmentDatabase = {
+            "Rope Bag": [
+                "Main Line 100m (11–13mm)",
+                "Belay/Safety Line 100m (11–13mm)",
+                "Tag Line 100m/200m (9–13mm)"
+            ],
+            "Top Bag": [
+                "Carabiner",
+                "Figure Of Eight",
+                "Webbing",
+                "Single Pulley",
+                "Double Pulley",
+                "Anchor Strap",
+                "Sling",
+                "Prusik",
+                "Rope Pad",
+                "Pickoff Strap"
+            ],
+            "Bottom Bag": [
+                "Carabiner",
+                "Figure Of Eight",
+                "Webbing",
+                "Gibs",
+                "Single Pulley",
+                "Double Pulley",
+                "Anchor Plate",
+                "Anchor Strap",
+                "Sling",
+                "Prusik",
+                "Rope Pad",
+                "Petzl ID"
+            ],
+            "Auxiliary": [
+                "Main Line 200m (11–13mm)",
+                "Tripod Stand (c/w MA system)",
+                "Stretcher"
+            ],
+            "PPE": [
+                "Rescue Harness",
+                "Rescue Helmet",
+                "Rescue Gloves"
+            ]
+        };
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("🚀 Page loaded, initializing...");
+            updateCurrentDate();
+            initializeFirebase();
+            setupFormListener();
+        });
+
+        // SIMPLE FIREBASE INITIALIZATION
+        function initializeFirebase() {
+            console.log("🔥 Initializing Firebase...");
+            
+            try {
+                if (typeof firebase === 'undefined') {
+                    throw new Error("Firebase SDK not loaded. Check internet connection.");
+                }
+                
+                if (!firebase.apps.length) {
+                    app = firebase.initializeApp(firebaseConfig);
+                    console.log("✅ Firebase app initialized");
+                } else {
+                    app = firebase.app();
+                    console.log("✅ Using existing Firebase app");
+                }
+                
+                db = firebase.firestore();
+                console.log("✅ Firestore instance obtained");
+                
+                loadInventoryData();
+                
+            } catch (error) {
+                console.error("❌ Firebase initialization error:", error);
+                showError("Firebase Error", error.message);
+            }
+        }
+
+        function setupFormListener() {
+            const form = document.getElementById('rescueForm');
+            if (form) {
+                form.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    saveRescueData();
+                });
+            }
+        }
+
+        // DYNAMIC FORM FUNCTIONS
+        function onStationChange() {
+            const station = document.getElementById('station').value;
+            const categoryGroup = document.getElementById('categoryGroup');
+            const equipmentGroup = document.getElementById('equipmentGroup');
+            const quantityFields = document.getElementById('quantityFields');
+            
+            document.getElementById('category').value = '';
+            document.getElementById('equipment').innerHTML = '<option value="">Select Equipment</option>';
+            document.getElementById('minimumQuantity').value = '';
+            document.getElementById('currentQuantity').value = '';
+            document.getElementById('remarks').value = '';
+            equipmentGroup.style.display = 'none';
+            quantityFields.style.display = 'none';
+            
+            if (station) {
+                categoryGroup.style.display = 'block';
+            } else {
+                categoryGroup.style.display = 'none';
+            }
+        }
+
+        function onCategoryChange() {
+            const category = document.getElementById('category').value;
+            const equipmentSelect = document.getElementById('equipment');
+            const equipmentGroup = document.getElementById('equipmentGroup');
+            const quantityFields = document.getElementById('quantityFields');
+            
+            equipmentSelect.innerHTML = '<option value="">Select Equipment</option>';
+            document.getElementById('minimumQuantity').value = '';
+            document.getElementById('currentQuantity').value = '';
+            document.getElementById('remarks').value = '';
+            quantityFields.style.display = 'none';
+            
+            if (category && equipmentDatabase[category]) {
+                equipmentGroup.style.display = 'block';
+                
+                equipmentDatabase[category].forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item;
+                    option.textContent = item;
+                    equipmentSelect.appendChild(option);
+                });
+            } else if (category) {
+                equipmentGroup.style.display = 'block';
+            } else {
+                equipmentGroup.style.display = 'none';
+            }
+        }
+
+        function onEquipmentChange() {
+            const equipment = document.getElementById('equipment').value;
+            const quantityFields = document.getElementById('quantityFields');
+            
+            if (equipment) {
+                quantityFields.style.display = 'block';
+            } else {
+                quantityFields.style.display = 'none';
+            }
+        }
+
+        // ==================== 🛑 FIXED: SAVE DATA (TANPA DUPLIKAT) ====================
+        async function saveRescueData() {
+            if (!db) {
+                alert("Database not ready. Please wait...");
+                return;
+            }
+
+            // Cegah hantaran berganda
+            if (isSubmitting) {
+                alert("Please wait, data is being saved...");
+                return;
+            }
+
+            const station = document.getElementById('station').value;
+            const category = document.getElementById('category').value;
+            const equipment = document.getElementById('equipment').value;
+            const minQty = parseInt(document.getElementById('minimumQuantity').value) || 0;
+            const currQty = parseInt(document.getElementById('currentQuantity').value) || 0;
+            const remarks = document.getElementById('remarks').value;
+
+            if (!station || !category || !equipment) {
+                alert("Please fill in all required fields");
+                return;
+            }
+
+            // Kunci unik: station|category|equipment (tanpa timestamp)
+            const uniqueKey = `${station}|${category}|${equipment}`;
+            // ID dokumen berdasarkan uniqueKey (buang aksara khas)
+            const masterId = uniqueKey.replace(/[\/\s]/g, '_').replace(/[^\w\-]/g, '');
+
+            const equipmentData = {
+                station: station,
+                category: category,
+                equipment: equipment,
+                minimumQuantity: minQty,
+                currentQuantity: currQty,
+                remarks: remarks || '',
+                lastUpdated: firebase.firestore.FieldValue.serverTimestamp(),
+                uniqueKey: uniqueKey
+                // Tiada inspectionDate — ini adalah master document
+            };
+
+            // Disable butang semasa proses
+            isSubmitting = true;
+            const submitBtn = document.getElementById('submitBtn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            submitBtn.disabled = true;
+
+            try {
+                if (editingId) {
+                    // Jika sedang edit, gunakan ID sedia ada
+                    await db.collection('rescueEquipment').doc(editingId).update(equipmentData);
+                    alert("Equipment updated successfully!");
+                } else {
+                    // Cuba dapatkan dokumen dengan uniqueKey yang sama (jika ada)
+                    const existingDoc = await db.collection('rescueEquipment').doc(masterId).get();
+                    
+                    if (existingDoc.exists) {
+                        // Dokumen sudah wujud, tanya nak update?
+                        if (confirm(`"${equipment}" already exists in ${station} - ${category}. Update instead?`)) {
+                            await db.collection('rescueEquipment').doc(masterId).update(equipmentData);
+                            alert("Equipment updated successfully!");
+                        } else {
+                            isSubmitting = false;
+                            submitBtn.innerHTML = originalText;
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                    } else {
+                        // Tiada dokumen, set dengan ID yang telah ditetapkan
+                        await db.collection('rescueEquipment').doc(masterId).set(equipmentData);
+                        alert("Equipment added successfully!");
+                    }
+                }
+                
+                clearForm();
+                loadInventoryData(); // Refresh data
+                
+            } catch (error) {
+                console.error("Error saving:", error);
+                alert("Error: " + error.message);
+            } finally {
+                // Aktifkan semula butang
+                isSubmitting = false;
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        }
+
+        // ==================== LOAD INVENTORY (TAPIS DOKUMEN HARIAN) ====================
+        function loadInventoryData() {
+            const loadingMessage = document.getElementById('loadingMessage');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            if (!db) {
+                console.error("Database not ready");
+                showLoadingError();
+                return;
+            }
+            
+            console.log("📡 Loading inventory data...");
+            
+            if (loadingMessage) loadingMessage.style.display = 'block';
+            if (noDataMessage) noDataMessage.style.display = 'none';
+            
+            stationInventory = {
+                "Main Station": { equipmentCount: 0, items: [] },
+                "Station A": { equipmentCount: 0, items: [] },
+                "Station B": { equipmentCount: 0, items: [] }
+            };
+            
+            db.collection("rescueEquipment").get()
+                .then((querySnapshot) => {
+                    console.log("✅ Data loaded:", querySnapshot.size, "documents");
+                    
+                    if (loadingMessage) loadingMessage.style.display = 'none';
+                    
+                    if (querySnapshot.empty) {
+                        console.log("No data found");
+                        showEmptyState();
+                        return;
+                    }
+                    
+                    querySnapshot.forEach((doc) => {
+                        try {
+                            const data = doc.data();
+                            const id = doc.id;
+                            
+                            // 🛑 SKIP dokumen yang mempunyai inspectionDate (dokumen harian)
+                            if (data.hasOwnProperty('inspectionDate') && data.inspectionDate !== null) {
+                                return; // langkau
+                            }
+                            
+                            let station = data.station || "Main Station";
+                            
+                            if (station === "ST A") station = "Station A";
+                            if (station === "ST B") station = "Station B";
+                            
+                            if (!["Main Station", "Station A", "Station B"].includes(station)) {
+                                station = "Main Station";
+                            }
+                            
+                            const item = {
+                                id: id,
+                                station: station,
+                                category: data.category || "Uncategorized",
+                                equipment: data.equipment || "Unknown",
+                                minimumQuantity: data.minimumQuantity || 0,
+                                currentQuantity: data.currentQuantity || 0,
+                                remarks: data.remarks || "",
+                                timestamp: data.lastUpdated
+                            };
+                            
+                            stationInventory[station].items.push(item);
+                            stationInventory[station].equipmentCount++;
+                            
+                        } catch (error) {
+                            console.warn("Error processing document:", error);
+                        }
+                    });
+                    
+                    displayStationCards();
+                    
+                })
+                .catch((error) => {
+                    console.error("❌ Error loading data:", error);
+                    showLoadingError(error.message);
+                });
+        }
+
+        function showLoadingError(errorMsg = "") {
+            const loadingMessage = document.getElementById('loadingMessage');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            if (loadingMessage) loadingMessage.style.display = 'none';
+            
+            if (noDataMessage) {
+                noDataMessage.style.display = 'block';
+                noDataMessage.innerHTML = `
+                    <div class="error-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Data</h3>
+                        <p>${errorMsg || "Could not load inventory data."}</p>
+                        <p style="font-size: 12px; margin-top: 10px;">Please check:</p>
+                        <ul style="text-align: left; display: inline-block; margin: 10px 0;">
+                            <li>Internet connection</li>
+                            <li>Firestore database rules</li>
+                            <li>Collection name (should be 'rescueEquipment')</li>
+                        </ul>
+                        <br>
+                        <button class="btn btn-primary" onclick="retryLoadData()">
+                            <i class="fas fa-sync-alt"></i> Retry
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        function showEmptyState() {
+            const noDataMessage = document.getElementById('noDataMessage');
+            const cardsContainer = document.getElementById('stationCardsContainer');
+            
+            if (noDataMessage) {
+                noDataMessage.style.display = 'block';
+                noDataMessage.innerHTML = `
+                    <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px;"></i>
+                    <h3>No Equipment Found</h3>
+                    <p style="margin-bottom: 20px;">Start by adding your first equipment item.</p>
+                    <button class="btn btn-primary" onclick="scrollToForm()">
+                        <i class="fas fa-plus"></i> Add First Equipment
+                    </button>
+                `;
+            }
+            
+            if (cardsContainer) {
+                cardsContainer.innerHTML = '';
+            }
+        }
+
+        function retryLoadData() {
+            console.log("🔄 Retrying data load...");
+            loadInventoryData();
+        }
+
+        function scrollToForm() {
+            document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // DISPLAY STATION CARDS
+        function displayStationCards() {
+            const cardsContainer = document.getElementById('stationCardsContainer');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            if (!cardsContainer) return;
+            
+            if (noDataMessage) noDataMessage.style.display = 'none';
+            
+            let cardsHtml = '';
+            const stations = ['Main Station', 'Station A', 'Station B'];
+            
+            stations.forEach(station => {
+                const inventory = stationInventory[station];
+                
+                const categories = {};
+                inventory.items.forEach(item => {
+                    const cat = item.category || 'Uncategorized';
+                    if (!categories[cat]) {
+                        categories[cat] = [];
+                    }
+                    categories[cat].push(item);
+                });
+                
+                const categoryNames = Object.keys(categories).sort();
+                
+                cardsHtml += `
+                    <div class="station-card">
+                        <div class="station-card-header">
+                            <h3>${station}</h3>
+                        </div>
+                        
+                        <div class="categories-container">
+                            ${categoryNames.length > 0 ? 
+                                categoryNames.map(category => {
+                                    const items = categories[category];
+                                    const itemNames = items.map(item => item.equipment).slice(0, 2).join(', ');
+                                    
+                                    return `
+                                        <div class="category-item" onclick="viewCategoryInventory('${station}', '${category}')">
+                                            <div class="category-header">
+                                                <div style="font-weight: 500; color: var(--dark-text); flex: 1;">
+                                                    ${category}
+                                                </div>
+                                                <button class="category-qr-btn" 
+                                                        onclick="event.stopPropagation(); generateCategoryQR('${station}', '${category}')"
+                                                        title="Generate QR Code">
+                                                    <i class="fas fa-qrcode"></i> QR
+                                                </button>
+                                            </div>
+                                            <div class="category-info">
+                                                <span class="category-count">${items.length}</span>
+                                                ${itemNames}${items.length > 2 ? '...' : ''}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('') : 
+                                '<div style="text-align: center; padding: 40px 20px; color: var(--light-text); font-style: italic;">No equipment categories</div>'
+                            }
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="btn-sm btn-primary" onclick="addEquipmentForStation('${station}')" style="background: var(--primary-color);">
+                                <i class="fas fa-plus"></i> Add Equipment
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            cardsContainer.innerHTML = cardsHtml;
+            cardsContainer.style.display = 'grid';
+        }
+
+        // VIEW CATEGORY INVENTORY
+        function viewCategoryInventory(stationName, categoryName) {
+            const items = stationInventory[stationName]?.items.filter(item => 
+                item.category === categoryName
+            ) || [];
+            
+            document.getElementById('modalCategoryTitle').textContent = `${stationName} - ${categoryName}`;
+            
+            let tableHtml = '';
+            
+            if (items.length === 0) {
+                tableHtml = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px;">
+                            <i class="fas fa-inbox"></i> No equipment found
+                        </td>
+                    </tr>
+                `;
+            } else {
+                items.forEach(item => {
+                    const currentQty = item.currentQuantity;
+                    const minQty = item.minimumQuantity;
+                    const qtyClass = currentQty < minQty ? 'quantity-low' : 'quantity-adequate';
+                    
+                    tableHtml += `
+                        <tr>
+                            <td>${item.equipment}</td>
+                            <td>${minQty}</td>
+                            <td class="${qtyClass}">${currentQty}</td>
+                            <td>${item.remarks || ''}</td>
+                            <td>
+                                <div style="display: flex; gap: 5px;">
+                                    <button class="table-qr-btn" onclick="generateSingleEquipmentQR('${item.id}')" title="QR Code">
+                                        <i class="fas fa-qrcode"></i>
+                                    </button>
+                                    <button class="table-qr-btn" style="background: #4299e1;" onclick="editRescue('${item.id}')" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="table-qr-btn" style="background: #e53e3e;" onclick="deleteRescue('${item.id}')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            document.getElementById('modalCategoryBody').innerHTML = tableHtml;
+            
+            document.getElementById('modalCategoryActions').innerHTML = `
+                <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="addEquipmentForCategory('${stationName}', '${categoryName}'); closeCategoryModal();">
+                        <i class="fas fa-plus"></i> Add Equipment
+                    </button>
+                    <button class="btn btn-success" onclick="generateCategoryQR('${stationName}', '${categoryName}');">
+                        <i class="fas fa-qrcode"></i> Generate QR
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeCategoryModal()">
+                        <i class="fas fa-times"></i> Close
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('categoryModal').style.display = 'flex';
+        }
+
+        // ========== GENERATE CATEGORY QR ==========
+        function generateCategoryQR(stationName, categoryName) {
+            const items = stationInventory[stationName]?.items.filter(item => 
+                item.category === categoryName
+            ) || [];
+            
+            if (items.length === 0) {
+                alert("No equipment found in this category");
+                return;
+            }
+            
+            let stationCode;
+            if (stationName === 'Station A') stationCode = 'SA';
+            else if (stationName === 'Station B') stationCode = 'SB';
+            else if (stationName === 'Main Station') stationCode = 'MA';
+            else stationCode = stationName.substring(0, 2).toUpperCase();
+            
+            const qrData = {
+                t: "rescue",
+                s: stationCode,
+                c: categoryName.substring(0, 2).toUpperCase(),
+                n: items.length,
+                ts: Date.now()
+            };
+            
+            const qrDataString = JSON.stringify(qrData);
+            console.log("QR Data length:", qrDataString.length);
+            
+            showQRPopup(qrDataString, stationName, categoryName, items);
+        }
+
+        // ========== GENERATE SINGLE EQUIPMENT QR ==========
+        function generateSingleEquipmentQR(equipmentId) {
+            let equipment = null;
+            for (const station in stationInventory) {
+                const found = stationInventory[station].items.find(item => item.id === equipmentId);
+                if (found) {
+                    equipment = found;
+                    break;
+                }
+            }
+            
+            if (!equipment) {
+                alert("Equipment not found");
+                return;
+            }
+            
+            let stationCode;
+            if (equipment.station === 'Station A') stationCode = 'SA';
+            else if (equipment.station === 'Station B') stationCode = 'SB';
+            else if (equipment.station === 'Main Station') stationCode = 'MA';
+            else stationCode = equipment.station.substring(0, 2).toUpperCase();
+            
+            const qrData = {
+                t: "equip",
+                id: equipmentId.substring(0, 8),
+                n: equipment.equipment.substring(0, 15),
+                c: equipment.currentQuantity,
+                m: equipment.minimumQuantity,
+                s: stationCode,
+                ts: Date.now()
+            };
+            
+            const qrDataString = JSON.stringify(qrData);
+            showSingleEquipmentQRPopup(qrDataString, equipment);
+        }
+
+        function showQRPopup(qrDataString, stationName, categoryName, items) {
+            document.getElementById('qrPopupTitle').textContent = `${stationName} - ${categoryName}`;
+            document.getElementById('qrCodePlaceholder').style.display = 'block';
+            document.getElementById('qrCodeWrapper').style.display = 'none';
+            
+            const qrContainer = document.getElementById('qrCodeCanvas');
+            qrContainer.innerHTML = '';
+            
+            document.getElementById('qrPopup').classList.add('active');
+            
+            setTimeout(() => {
+                try {
+                    if (typeof QRCode === 'undefined') {
+                        throw new Error("QRCode library not loaded");
+                    }
+                    
+                    new QRCode(qrContainer, {
+                        text: qrDataString,
+                        width: 280,
+                        height: 280,
+                        colorDark: "#000000",
+                        colorLight: "#FFFFFF"
+                    });
+                    
+                    setTimeout(() => {
+                        const qrImage = qrContainer.querySelector('img');
+                        if (qrImage) {
+                            currentQRCodeElement = qrImage;
+                            currentQRIdentifier = `${stationName}_${categoryName}`.replace(/\s+/g, '_');
+                            
+                            document.getElementById('qrCodePlaceholder').style.display = 'none';
+                            document.getElementById('qrCodeWrapper').style.display = 'block';
+                            
+                            const previewHtml = `
+                                <h4>${categoryName}</h4>
+                                <p><strong>Station:</strong> ${stationName}</p>
+                                <p><strong>Items:</strong> ${items.length}</p>
+                                <p style="font-size: 10px; color: #666; margin-top: 10px;">
+                                    Scan to view details
+                                </p>
+                            `;
+                            document.getElementById('qrCategoryPreview').innerHTML = previewHtml;
+                            document.getElementById('qrCategoryPreview').style.display = 'block';
+                        }
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error("QR Error:", error);
+                    alert("QR Generation Error: " + error.message);
+                }
+            }, 100);
+        }
+
+        function showSingleEquipmentQRPopup(qrDataString, equipment) {
+            document.getElementById('qrPopupTitle').textContent = equipment.equipment;
+            document.getElementById('qrCodePlaceholder').style.display = 'block';
+            document.getElementById('qrCodeWrapper').style.display = 'none';
+            
+            const qrContainer = document.getElementById('qrCodeCanvas');
+            qrContainer.innerHTML = '';
+            
+            document.getElementById('qrPopup').classList.add('active');
+            
+            setTimeout(() => {
+                try {
+                    if (typeof QRCode === 'undefined') {
+                        throw new Error("QRCode library not loaded");
+                    }
+                    
+                    new QRCode(qrContainer, {
+                        text: qrDataString,
+                        width: 280,
+                        height: 280,
+                        colorDark: "#000000",
+                        colorLight: "#FFFFFF"
+                    });
+                    
+                    setTimeout(() => {
+                        const qrImage = qrContainer.querySelector('img');
+                        if (qrImage) {
+                            currentQRCodeElement = qrImage;
+                            currentQRIdentifier = equipment.equipment.replace(/\s+/g, '_');
+                            
+                            document.getElementById('qrCodePlaceholder').style.display = 'none';
+                            document.getElementById('qrCodeWrapper').style.display = 'block';
+                            
+                            const previewHtml = `
+                                <h4>${equipment.equipment}</h4>
+                                <p><strong>Station:</strong> ${equipment.station}</p>
+                                <p><strong>Category:</strong> ${equipment.category}</p>
+                                <p><strong>Current:</strong> ${equipment.currentQuantity}</p>
+                                <p><strong>Min:</strong> ${equipment.minimumQuantity}</p>
+                            `;
+                            document.getElementById('qrCategoryPreview').innerHTML = previewHtml;
+                            document.getElementById('qrCategoryPreview').style.display = 'block';
+                        }
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error("QR Error:", error);
+                    alert("QR Generation Error: " + error.message);
+                }
+            }, 100);
+        }
+
+        function closeQRPopup() {
+            document.getElementById('qrPopup').classList.remove('active');
+        }
+
+        function downloadQRCode() {
+            if (!currentQRCodeElement) {
+                alert("No QR code to download");
+                return;
+            }
+            
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = 400;
+                canvas.height = 450;
+                
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.drawImage(currentQRCodeElement, 60, 20, 280, 280);
+                
+                ctx.fillStyle = '#000000';
+                ctx.font = '14px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(currentQRIdentifier.replace(/_/g, ' '), 200, 320);
+                ctx.font = '10px Arial';
+                ctx.fillText(new Date().toLocaleDateString(), 200, 340);
+                
+                const link = document.createElement('a');
+                link.download = `qr_${currentQRIdentifier}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                alert("QR Code downloaded!");
+                
+            } catch (error) {
+                console.error("Download error:", error);
+                alert("Download failed: " + error.message);
+            }
+        }
+
+        // EDIT RESCUE
+        function editRescue(id) {
+            if (!db) return;
+            
+            db.collection('rescueEquipment').doc(id).get()
+                .then((doc) => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        
+                        document.getElementById('station').value = data.station || '';
+                        document.getElementById('category').value = data.category || '';
+                        document.getElementById('equipment').value = data.equipment || '';
+                        document.getElementById('minimumQuantity').value = data.minimumQuantity || '';
+                        document.getElementById('currentQuantity').value = data.currentQuantity || '';
+                        document.getElementById('remarks').value = data.remarks || '';
+                        
+                        onStationChange();
+                        setTimeout(() => {
+                            onCategoryChange();
+                            setTimeout(() => {
+                                document.getElementById('equipmentGroup').style.display = 'block';
+                                document.getElementById('quantityFields').style.display = 'block';
+                            }, 100);
+                        }, 100);
+                        
+                        editingId = id;
+                        document.getElementById('formTitle').textContent = 'Edit Equipment';
+                        document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Update Equipment';
+                        
+                        closeCategoryModal();
+                        document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+                    }
+                })
+                .catch((error) => {
+                    console.error("Edit error:", error);
+                    alert("Error: " + error.message);
+                });
+        }
+
+        // DELETE RESCUE
+        function deleteRescue(id) {
+            if (!confirm("Delete this equipment?")) return;
+            
+            if (!db) return;
+            
+            db.collection('rescueEquipment').doc(id).delete()
+                .then(() => {
+                    alert("Deleted successfully!");
+                    loadInventoryData();
+                    closeCategoryModal();
+                })
+                .catch((error) => {
+                    console.error("Delete error:", error);
+                    alert("Error: " + error.message);
+                });
+        }
+
+        // OTHER FUNCTIONS
+        function clearForm() {
+            document.getElementById('rescueForm').reset();
+            editingId = null;
+            document.getElementById('formTitle').textContent = 'Add New Rescue Equipment';
+            document.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-plus"></i> Add Equipment';
+            
+            document.getElementById('categoryGroup').style.display = 'none';
+            document.getElementById('equipmentGroup').style.display = 'none';
+            document.getElementById('quantityFields').style.display = 'none';
+        }
+
+        function addEquipmentForCategory(station, category) {
+            document.getElementById('station').value = station;
+            onStationChange();
+            setTimeout(() => {
+                document.getElementById('category').value = category;
+                onCategoryChange();
+                document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+
+        function addEquipmentForStation(station) {
+            document.getElementById('station').value = station;
+            onStationChange();
+            document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').style.display = 'none';
+        }
+
+        function searchCards() {
+            const searchTerm = document.getElementById('searchRescue').value.toLowerCase();
+            const cards = document.querySelectorAll('.station-card');
+            
+            if (!searchTerm) {
+                cards.forEach(card => card.style.display = 'flex');
+                return;
+            }
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'flex' : 'none';
+            });
+        }
+
+        function refreshData() {
+            loadInventoryData();
+        }
+
+        function showError(title, message) {
+            alert(`${title}: ${message}`);
+        }
+
+        document.getElementById('categoryModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCategoryModal();
+        });
+
+        document.getElementById('qrPopup').addEventListener('click', function(e) {
+            if (e.target === this) closeQRPopup();
+        });
+
+        window.debugData = function() {
+            console.log("Station Inventory:", stationInventory);
+            console.log("Firebase App:", app);
+            console.log("Firestore DB:", db);
+        };
+    </script>
+</body>
+</html>
